@@ -1,6 +1,6 @@
 // Sempre busca a versão mais nova na internet; sem sinal, usa a última que guardou.
 const CACHE = "acionamento";
-const PAGINAS = ["index.html", "acionamento.html", "apresentacao.html", "fechamento.html", "comercial.html", "trafo.html", "troca.html", "folha.html", "pdfjs/pdf.min.mjs", "pdfjs/pdf.worker.min.mjs", "manifest.json", "icon-192.png", "icon-512.png"];
+const PAGINAS = ["index.html", "acionamento.html", "apresentacao.html", "fechamento.html", "comercial.html", "trafo.html", "troca.html", "folha.html", "utm-foto.js", "pdfjs/pdf.min.mjs", "pdfjs/pdf.worker.min.mjs", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PAGINAS)).catch(() => {}));
   self.skipWaiting();

@@ -109,7 +109,7 @@
   <section class="card">
     <h2>Fotos</h2>
     <div class="foto-btns">
-      <label class="btn-foto">📷 Tirar foto
+      <label class="btn-foto">📷 Tirar foto (com UTM)
         <input type="file" id="fotoCamera" accept="image/*" capture="environment" hidden>
       </label>
       <label class="btn-foto">🖼️ Anexar da galeria
@@ -142,6 +142,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="utm-foto.js"></script>
 <script>
 const STORE_KEY = "fechamento_v1";
 const $ = id => document.getElementById(id);
@@ -220,8 +221,8 @@ function reduzirImagem(file, max = 1600, q = 0.8){
     img.src = url;
   });
 }
-async function adicionarFotos(lista){
-  for (const f of lista){ if (!f.type.startsWith("image/")) continue; const r = await reduzirImagem(f); fotos.push({file:r, url:URL.createObjectURL(r)}); }
+async function adicionarFotos(lista, carimbo){
+  for (const f of lista){ if (!f.type.startsWith("image/")) continue; let r = await reduzirImagem(f); if (carimbo && window.UTMFoto) r = await UTMFoto.carimbar(r); fotos.push({file:r, url:URL.createObjectURL(r)}); }
   renderFotos();
 }
 function renderFotos(){
@@ -234,7 +235,7 @@ function renderFotos(){
   });
   $("fotoInfo").textContent = fotos.length ? `${fotos.length} foto(s) anexada(s).` : "Nenhuma foto anexada.";
 }
-["fotoCamera","fotoGaleria"].forEach(id => $(id).addEventListener("change", e => { adicionarFotos([...e.target.files]); e.target.value = ""; }));
+["fotoCamera","fotoGaleria"].forEach(id => $(id).addEventListener("change", e => { adicionarFotos([...e.target.files], id === "fotoCamera"); e.target.value = ""; }));
 
 // App 1.3+: "" = ok, texto = motivo do erro. Apps antigos: true/false.
 function checarFoto(r){
