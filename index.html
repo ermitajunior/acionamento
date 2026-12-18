@@ -27,6 +27,11 @@
   .i7{background:#ad1457}
   .app span{font-weight:600;font-size:1rem;text-align:center;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.3)}
   footer{margin-top:auto;text-align:center;padding:16px;font-size:.8rem;opacity:.7}
+  .atualiza{margin:14px 16px 0;background:#fff;color:#1d2433;border-radius:14px;padding:14px 16px;box-shadow:0 6px 16px rgba(0,0,0,.25);display:none}
+  .atualiza b{display:block;font-size:1rem;margin-bottom:4px}
+  .atualiza p{margin:0 0 10px;font-size:.9rem;color:#5b6475}
+  .atualiza button{width:100%;border:none;border-radius:10px;padding:13px;font:inherit;font-weight:800;background:#1fa855;color:#fff}
+  .atualiza button:disabled{opacity:.7}
 </style>
 </head>
 <body>
@@ -34,6 +39,11 @@
   <h1>⚡ FERRAMENTA DE APOIO</h1>
   <p id="saud"></p>
 </header>
+<div class="atualiza" id="atualizacao">
+  <b>🔄 Nova versão do app disponível</b>
+  <p id="atualizacaoTexto"></p>
+  <button type="button" id="btnAtualizar">Atualizar agora</button>
+</div>
 <nav class="grid">
   <a class="app" href="acionamento.html"><div class="icon i1">⚡</div><span>Acionamento</span></a>
   <a class="app" href="apresentacao.html"><div class="icon i2">📋</div><span>Apresentação da Equipe</span></a>
@@ -51,6 +61,43 @@ document.getElementById("data").textContent = new Date().toLocaleDateString("pt-
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
+
+// ===== Atualização automática do app (DEOP-APOIO 1.8 ou mais novo) =====
+(async function () {
+  const A = window.AndroidArquivos;
+  if (!A || typeof A.versaoApp !== "function") return;
+  let info;
+  try {
+    const r = await fetch("versao.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    info = await r.json();
+  } catch (e) { return; }
+  const atual = A.versaoApp();
+  if (!(Number(info.versionCode) > atual)) return;
+  const box = document.getElementById("atualizacao"), btn = document.getElementById("btnAtualizar");
+  document.getElementById("atualizacaoTexto").textContent = `Versão ${info.versionName}` + (info.notas ? `: ${info.notas}` : ".");
+  box.style.display = "block";
+  btn.onclick = async () => {
+    if (!A.podeInstalar()) {
+      alert('Para atualizar sozinho, o DEOP-APOIO precisa de permissão para instalar apps.\n\nNa tela que vai abrir, ative "Permitir desta fonte", volte e toque em "Atualizar agora" de novo.');
+      A.abrirPermissaoInstalar();
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Baixando…";
+    try {
+      const r = await fetch(info.apk + "?v=" + info.versionCode, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const blob = await r.blob();
+      const b64 = await new Promise((ok, erro) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = erro; f.readAsDataURL(blob); });
+      const m = A.instalarApk(b64);
+      if (m) alert(m);
+      btn.textContent = "Toque em Instalar na tela do Android";
+    } catch (e) {
+      alert("Não foi possível baixar a atualização. Confira a internet e tente de novo.");
+    }
+    setTimeout(() => { btn.disabled = false; btn.textContent = "Atualizar agora"; }, 8000);
+  };
+})();
 </script>
 </body>
 </html>
