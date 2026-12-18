@@ -1,12 +1,16 @@
 // Sempre busca a versão mais nova na internet; sem sinal, usa a última que guardou.
 const CACHE = "acionamento";
-self.addEventListener("install", () => self.skipWaiting());
+const PAGINAS = ["index.html", "acionamento.html", "apresentacao.html", "fechamento.html", "comercial.html", "manifest.json", "icon-192.png", "icon-512.png"];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PAGINAS)).catch(() => {}));
+  self.skipWaiting();
+});
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
     fetch(e.request, { cache: "no-cache" })
       .then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match("index.html")))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("index.html")))
   );
 });

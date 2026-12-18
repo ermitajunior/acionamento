@@ -78,6 +78,15 @@
 <form id="f" autocomplete="off" onsubmit="return false">
 
   <section class="card">
+    <h2>Tipo de ligação</h2>
+    <div class="chips">
+      <label><input type="radio" name="ligacao" value="Monofásico">Monofásico</label>
+      <label><input type="radio" name="ligacao" value="Bifásico">Bifásico</label>
+      <label><input type="radio" name="ligacao" value="Trifásico">Trifásico</label>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>Corrente</h2>
     <div class="grid2">
       <div><label class="field" for="m_IN">IN</label><div class="med"><input type="text" id="m_IN" inputmode="decimal"><span>A</span></div></div>
@@ -163,6 +172,7 @@ const checked = name => [...document.querySelectorAll(`input[name="${name}"]:che
 function montarMensagem(){
   const med = (n, un) => { const x = val("m_" + n); return x ? `${x} ${un}` : "—"; };
   let m = "*FECHAMENTO COMERCIAL*\n\n";
+  m += `*TIPO DE LIGAÇÃO:* ${checked("ligacao")[0] || "—"}\n\n`;
   m += "*CORRENTE*\n";
   CORRENTE.forEach(n => m += `${n}: ${med(n, "A")}\n`);
   m += "\n*TENSÃO*\n";
@@ -183,7 +193,7 @@ function salvar(){
   try{
     const d = {};
     document.querySelectorAll("input[type=text],input[type=tel]").forEach(el => d[el.id] = el.value);
-    d.__fase = checked("fase"); d.__conector = checked("conector");
+    d.__fase = checked("fase"); d.__conector = checked("conector"); d.__ligacao = checked("ligacao");
     localStorage.setItem(STORE_KEY, JSON.stringify(d));
   }catch(e){}
 }
@@ -191,7 +201,7 @@ function carregar(){
   try{
     const d = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
     Object.keys(d).forEach(k => { const el = $(k); if (el && el.tagName === "INPUT") el.value = d[k]; });
-    ["fase","conector"].forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.checked = (d["__" + n] || []).includes(r.value)));
+    ["fase","conector","ligacao"].forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.checked = (d["__" + n] || []).includes(r.value)));
   }catch(e){}
 }
 
