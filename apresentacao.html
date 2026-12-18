@@ -81,6 +81,9 @@
   .eletr:first-of-type{border-top:none;margin-top:0;padding-top:0}
   pre.previa{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.9rem;margin:8px 0 0;font-family:inherit}
 
+  .seg-msg{background:#e8f3ff;border:1px solid #b8d6f5;border-radius:10px;padding:12px}
+  .seg-msg p{margin:0 0 10px;font-weight:600;line-height:1.4}
+  .seg-msg button{background:#fff;border:1px solid var(--accent);color:var(--accent);padding:8px 12px;border-radius:8px;font-weight:700}
 </style>
 </head>
 <body>
@@ -165,6 +168,11 @@
     <h2>💬 Mensagem</h2>
     <label class="field" for="frase">Frase (opcional)</label>
     <textarea id="frase" rows="3" placeholder="Uma frase para o grupo (opcional)"></textarea>
+    <label class="field">🦺 Mensagem de segurança (vai no final)</label>
+    <div class="seg-msg">
+      <p id="segTexto"></p>
+      <button type="button" id="btnOutraSeg">🔀 Outra mensagem</button>
+    </div>
     <label class="field">Texto que vai ser enviado</label>
     <pre class="previa" id="preview"></pre>
   </section>
@@ -203,6 +211,55 @@
 
 <script>
 const STORE_KEY = "apresentacao_v2";
+const MENSAGENS_SEGURANCA = [
+  "Nenhum serviço é tão urgente que não possa ser feito com segurança.",
+  "Antes de subir, confira: EPI completo, rede desenergizada e aterramento instalado.",
+  "Segurança não é sorte, é atitude. Bom trabalho, equipe!",
+  "Teste antes de tocar. Toda rede está energizada até que se prove o contrário.",
+  "Quem volta para casa em segurança é o maior resultado do dia.",
+  "Na dúvida, pare. Uma pausa de um minuto vale mais que uma vida inteira.",
+  "Use luvas testadas, ferramentas em ordem e atenção total. Bom turno!",
+  "Cinco regras de ouro: desligar, bloquear, testar, aterrar e sinalizar.",
+  "A pressa é inimiga da segurança. Faça certo da primeira vez.",
+  "Cuide de você e do seu parceiro. Segurança se faz em equipe.",
+  "Sua família espera você no fim do dia. Trabalhe com segurança!",
+  "Respeite a distância de segurança. A eletricidade não dá segunda chance.",
+  "Atenção começa no planejamento: analise os riscos antes de começar.",
+  "Cinto, talabarte e trava-quedas sempre conectados. Altura exige cuidado.",
+  "Chuva, vento ou raio? Avalie o tempo e não arrisque.",
+  "Sinalize a área. Proteger a população também é parte do nosso trabalho.",
+  "Um bom eletricista é aquele que trabalha com segurança todos os dias.",
+  "Converse com a equipe: alinhar o serviço evita acidentes.",
+  "Bloqueio e etiqueta salvam vidas. Nunca pule essa etapa.",
+  "Nenhuma meta vale um acidente. Produtividade com segurança!",
+  "Inspecione EPIs e ferramentas antes de usar. Equipamento ruim não entra em campo.",
+  "Respeite seus limites. Cansaço também é risco.",
+  "Direção defensiva no caminho também é segurança no trabalho.",
+  "Faça a Análise Preliminar de Risco com atenção, não só por obrigação.",
+  "Viu um risco? Fale! Todo mundo tem o direito de recusa.",
+  "Mãos e mente no serviço. Distração e eletricidade não combinam.",
+  "Hoje é um ótimo dia para trabalhar com zero acidentes.",
+  "Segurança é um compromisso de todos, em todos os momentos.",
+  "Mantenha a calma e siga o procedimento. O procedimento existe para proteger você.",
+  "Hidrate-se e proteja-se do sol. Saúde também é segurança.",
+  "Antes de aterrar, teste a ausência de tensão. Sempre.",
+  "Escada amarrada, poste inspecionado, área isolada. Agora sim, mãos à obra!",
+  "O acidente pode acontecer em um segundo. A prevenção leva poucos minutos.",
+  "Trabalhe com a cabeça, não só com as mãos. Pense antes de agir.",
+  "Exemplo é tudo: faça o certo mesmo quando ninguém estiver olhando.",
+  "Equipe unida, atenta e protegida. Bom turno a todos!",
+  "Comunicação clara entre a equipe e o COD evita erros de manobra.",
+  "Respeite a sinalização e confirme o desligamento antes de qualquer intervenção.",
+  "Segurança não atrasa o serviço. Acidente, sim.",
+  "Começamos juntos e voltamos juntos. Segurança em primeiro lugar!"
+];
+// Uma mensagem aleatória a cada vez que a página abre (e o botão troca por outra)
+let msgSeguranca = "";
+function sortearSeguranca(){
+  let nova; do { nova = MENSAGENS_SEGURANCA[Math.floor(Math.random() * MENSAGENS_SEGURANCA.length)]; } while (nova === msgSeguranca && MENSAGENS_SEGURANCA.length > 1);
+  msgSeguranca = nova;
+  const el = document.getElementById("segTexto"); if (el) el.textContent = nova;
+}
 const $ = id => document.getElementById(id);
 const CHECKLISTS = { checklistVeicular: "Checklist Veicular", checklistFerramental: "Checklist Ferramental", testeLuvas: "Teste de luvas" };
 const TEXTOS = ["horaInicio","horaFim","equipe","pda","telefonePda","bodycam","localidade","veiculo","frota","nome1","telefone1","nome2","telefone2","frase","fone"];
@@ -254,6 +311,7 @@ function montarMensagem(){
     f.dupla ? eletricista(2, f.nome2, f.telefone2) : [],
     Object.keys(CHECKLISTS).flatMap(c => f[c] ? [`📝 ${CHECKLISTS[c]}: FEITO`] : []),
     (f.frase || "").trim() ? [f.frase.trim()] : [],
+    msgSeguranca ? [`🦺 *Segurança:* ${msgSeguranca}`] : [],
   ].filter(b => b.length);
   return ["*Início de Turno*", ...blocos.map(b => b.join("\n"))].join("\n\n");
 }
@@ -421,6 +479,8 @@ $("btnLimpar").addEventListener("click", () => {
 carregar();
 setDupla(f.dupla !== false);
 desenharChecklists();
+sortearSeguranca();
+$("btnOutraSeg").addEventListener("click", () => { sortearSeguranca(); atualizar(); });
 atualizar();
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });

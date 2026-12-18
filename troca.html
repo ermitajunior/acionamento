@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Troca de Transformador</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5cad">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#fff; --ink:#1d2433; --muted:#5b6475; --line:#d9dee7;
+    --accent:#0b5cad; --wa:#1fa855; --wa-dark:#178a45; --err:#c62828; --chip:#eef3fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+  header{background:var(--accent);color:#fff;padding:18px 16px;text-align:center;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:1.2rem;letter-spacing:.5px;padding:0 34px}
+  main{max-width:720px;margin:0 auto;padding:14px 12px 120px}
+  .card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card h2{margin:0 0 12px;font-size:1rem;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
+  label.field{display:block;font-weight:600;margin:14px 0 6px}
+  label.field:first-of-type{margin-top:0}
+  .req{color:var(--err)}
+  input[type=text],input[type=tel],input[type=datetime-local],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:80px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+  .invalid{border-color:var(--err)!important;background:#fff5f5!important}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);padding:9px 12px;border-radius:999px;cursor:pointer;user-select:none;font-weight:500}
+  .chips input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+  .chips label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+  .q{padding:12px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:none;padding-top:0}
+  .q p{margin:0 0 8px;font-weight:600}
+  .q .chips label:has(input[value="Sim"]:checked){background:#2e7d32;border-color:#2e7d32}
+  .q .chips label:has(input[value="Não"]:checked){background:#c62828;border-color:#c62828}
+  .q .chips label:has(input[value="N/A"]:checked){background:#6b7280;border-color:#6b7280}
+  .hint{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .other{margin-top:8px;display:none}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;justify-content:center;z-index:5}
+  .bar .inner{max-width:720px;width:100%;display:flex;gap:8px}
+  button{font:inherit;font-weight:700;border:none;border-radius:10px;padding:14px 12px;cursor:pointer}
+  .btn-wa{flex:2;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-wa:active{background:var(--wa-dark)}
+  .btn-sec{flex:1;background:#e7ebf1;color:var(--ink)}
+  .btn-sec.danger{color:var(--err)}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  .foto-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-foto{flex:1;min-width:140px;text-align:center;background:var(--chip);border:1px dashed var(--accent);color:var(--accent);font-weight:700;padding:14px 10px;border-radius:10px;cursor:pointer}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:12px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#ddd}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:28px}
+  details{margin-top:4px}
+  summary{cursor:pointer;color:var(--accent);font-weight:600}
+  pre{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.85rem;margin:10px 0 0}
+
+  header{position:sticky}
+  .voltar{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#fff;text-decoration:none;font-size:1.6rem;line-height:1;padding:6px 12px;border-radius:8px}
+  .voltar:active{background:rgba(255,255,255,.2)}
+
+  .auto{font-size:.75rem;font-weight:600;background:#e3f1e5;color:#2e7d32;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .agora{margin-top:8px;background:var(--chip);border:1px solid var(--line);color:var(--accent);padding:8px 14px;border-radius:8px;font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .grid2 label.field{margin-top:10px}
+  .med{position:relative}
+  .med input{padding-right:34px}
+  .med span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+  .slot{border-top:1px solid var(--line);padding:12px 0}
+  .slot:first-of-type{border-top:none;padding-top:0}
+  .slot .tit{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+  .slot .tit .st{margin-left:auto;font-size:.78rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#fdecea;color:#c62828}
+  .slot.ok .tit .st{background:#e3f1e5;color:#2e7d32}
+  .slot .bts{display:flex;gap:8px}
+  .slot .bts label{flex:1;text-align:center;background:var(--chip);border:1px dashed var(--accent);color:var(--accent);font-weight:700;padding:10px 6px;border-radius:10px;cursor:pointer;font-size:.92rem}
+  .slot .thumbs{margin-top:8px}
+  .obs{background:#fff3cd;color:#5c4400;border-radius:12px;padding:14px 16px;margin-bottom:14px;line-height:1.4}
+  .obs .ot{display:block;font-weight:800;margin-bottom:4px}
+  .med{position:relative}
+  .med input{padding-right:48px}
+  .med span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+</style>
+</head>
+<body>
+<header><a class="voltar" href="index.html" aria-label="Voltar ao menu">‹</a><h1>🔄 TROCA DE TRANSFORMADOR</h1></header>
+
+<main>
+<form id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="card">
+    <h2>📝 Dados da troca</h2>
+    <label class="field" for="ocorrencia">Número da ocorrência <span class="req">*</span></label>
+    <input type="text" id="ocorrencia" inputmode="numeric">
+    <label class="field" for="pot_inst">Potência do transformador instalado</label>
+    <div class="med"><input type="text" id="pot_inst" inputmode="decimal"><span>kVA</span></div>
+    <label class="field" for="pot_ret">Potência do transformador retirado</label>
+    <div class="med"><input type="text" id="pot_ret" inputmode="decimal"><span>kVA</span></div>
+    <label class="field">Tensão primária</label>
+    <div class="chips" id="tensao">
+      <label><input type="radio" name="tensao" value="13,8 kV">13,8 kV</label>
+      <label><input type="radio" name="tensao" value="34,5 kV">34,5 kV</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📋 Registros</h2>
+    <div class="slot" id="slot_formulario">
+      <div class="tit">📷 Foto do formulário<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="formulario"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="formulario"></label>
+      </div>
+      <div class="thumbs" id="th_formulario"></div>
+    </div>
+    <div class="slot" id="slot_pda">
+      <div class="tit">📷 Foto da ocorrência no PDA<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="pda"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="pda"></label>
+      </div>
+      <div class="thumbs" id="th_pda"></div>
+    </div>
+    <div class="slot" id="slot_medidor">
+      <div class="tit">📷 Foto do medidor<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="medidor"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="medidor"></label>
+      </div>
+      <div class="thumbs" id="th_medidor"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🔌 Trafo instalado</h2>
+    <div class="slot" id="slot_patrimonio">
+      <div class="tit">📷 Foto do patrimônio<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="patrimonio"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="patrimonio"></label>
+      </div>
+      <div class="thumbs" id="th_patrimonio"></div>
+    </div>
+    <div class="slot" id="slot_placa_inst">
+      <div class="tit">📷 Foto da placa com número de série<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="placa_inst"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="placa_inst"></label>
+      </div>
+      <div class="thumbs" id="th_placa_inst"></div>
+    </div>
+    <div class="slot" id="slot_poste">
+      <div class="tit">📷 Foto do transformador instalado no poste pegando patrimônio<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="poste"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="poste"></label>
+      </div>
+      <div class="thumbs" id="th_poste"></div>
+    </div>
+    <div class="slot" id="slot_esforco">
+      <div class="tit">📷 Foto do esforço do poste<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="esforco"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="esforco"></label>
+      </div>
+      <div class="thumbs" id="th_esforco"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>♻️ Trafo retirado</h2>
+    <div class="slot" id="slot_placa_ret">
+      <div class="tit">📷 Foto da placa do retirado<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="placa_ret"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="placa_ret"></label>
+      </div>
+      <div class="thumbs" id="th_placa_ret"></div>
+    </div>
+    <div class="slot" id="slot_trafo_ret">
+      <div class="tit">📷 Foto do transformador retirado<span class="st">Falta</span></div>
+      <div class="bts">
+        <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="trafo_ret"></label>
+        <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="trafo_ret"></label>
+      </div>
+      <div class="thumbs" id="th_trafo_ret"></div>
+    </div>
+  </section>
+
+  <div class="obs"><span class="ot">⚠️ Observação</span>Todas as fotos devem ser registradas com coordenadas. Use uma câmera que grave a latitude e a longitude na própria foto e anexe pelo botão <b>Galeria</b>.</div>
+
+  <section class="card">
+    <h2>Envio</h2>
+    <label class="field" for="fone">Número do WhatsApp de destino (opcional)</label>
+    <input type="tel" id="fone" inputmode="numeric" placeholder="Ex.: 5592999999999">
+    <div class="hint">Com DDI 55 + DDD + número. Deixe vazio para escolher o contato ou grupo no WhatsApp.</div>
+    <details>
+      <summary>Ver prévia da mensagem</summary>
+      <pre id="preview"></pre>
+    </details>
+  </section>
+
+</form>
+</main>
+
+<div class="bar"><div class="inner">
+  <button type="button" class="btn-sec danger" id="btnLimpar">Limpar</button>
+  <button type="button" class="btn-sec" id="btnCopiar">Copiar</button>
+  <button type="button" class="btn-wa" id="btnEnviar">Enviar WhatsApp</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SLOTS = [
+  { id: "formulario", rotulo: "Foto do formulário", grupo: "Registros" },
+  { id: "pda", rotulo: "Foto da ocorrência no PDA", grupo: "Registros" },
+  { id: "medidor", rotulo: "Foto do medidor", grupo: "Registros" },
+  { id: "patrimonio", rotulo: "Foto do patrimônio", grupo: "Trafo instalado" },
+  { id: "placa_inst", rotulo: "Foto da placa com número de série", grupo: "Trafo instalado" },
+  { id: "poste", rotulo: "Foto do transformador instalado no poste pegando patrimônio", grupo: "Trafo instalado" },
+  { id: "esforco", rotulo: "Foto do esforço do poste", grupo: "Trafo instalado" },
+  { id: "placa_ret", rotulo: "Foto da placa do retirado", grupo: "Trafo retirado" },
+  { id: "trafo_ret", rotulo: "Foto do transformador retirado", grupo: "Trafo retirado" }
+];
+const STORE_KEY = "troca_v1";
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+const fotos = {}; SLOTS.forEach(s => fotos[s.id] = []);   // { file, url } por item
+
+function montarMensagem(){
+  const v = x => x ? x : "—";
+  const kva = id => val(id) ? `${val(id)} kVA` : "—";
+  let m = "*TROCA DE TRANSFORMADOR*\n\n";
+  m += `*Número da ocorrência:* ${v(val("ocorrencia"))}\n`;
+  m += `*Potência do transformador instalado:* ${kva("pot_inst")}\n`;
+  m += `*Potência do transformador retirado:* ${kva("pot_ret")}\n`;
+  m += `*Tensão primária:* ${(document.querySelector('input[name="tensao"]:checked') || {}).value || "—"}\n`;
+  let grupo = "";
+  SLOTS.forEach(s => {
+    if (s.grupo !== grupo){ grupo = s.grupo; m += `\n*${grupo.toUpperCase()}*\n`; }
+    const n = fotos[s.id].length;
+    m += `${n ? "✅" : "❌"} ${s.rotulo}${n > 1 ? ` (${n})` : ""}\n`;
+  });
+  m += "\n⚠️ Todas as fotos registradas com coordenadas.";
+  return m;
+}
+
+function toast(t){
+  const el = $("toast"); el.textContent = t; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function salvar(){ try{ const d = {}; ["ocorrencia","pot_inst","pot_ret","fone"].forEach(k => d[k] = $(k).value); d.__tensao = (document.querySelector('input[name="tensao"]:checked') || {}).value || ""; localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
+function carregar(){ try{ const d = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); Object.keys(d).forEach(k => { if ($(k) && $(k).tagName === "INPUT") $(k).value = d[k]; }); document.querySelectorAll('input[name="tensao"]').forEach(r => r.checked = r.value === d.__tensao); }catch(e){} }
+function atualizar(){ $("preview").textContent = montarMensagem(); salvar(); }
+document.addEventListener("input", e => {
+  if (e.target.id === "pot_inst" || e.target.id === "pot_ret") e.target.value = e.target.value.replace(/[^0-9.,]/g, "");
+  e.target.classList && e.target.classList.remove("invalid"); atualizar();
+});
+document.addEventListener("change", e => { if (e.target.name === "tensao") atualizar(); });
+
+// ===== Fotos por item =====
+function reduzirImagem(file, max = 1600, q = 0.8){
+  return new Promise(resolve => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > max){ const r = max / Math.max(w, h); w = Math.round(w*r); h = Math.round(h*r); }
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      c.toBlob(b => resolve(b ? new File([b], (file.name || "foto").replace(/\.[^.]+$/, "") + ".jpg", {type:"image/jpeg"}) : file), "image/jpeg", q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+function renderSlot(id){
+  const t = $("th_" + id); t.innerHTML = "";
+  fotos[id].forEach((f, i) => {
+    const d = document.createElement("div"); d.className = "thumb";
+    d.innerHTML = `<img src="${f.url}" alt=""><button type="button" aria-label="Remover foto">✕</button>`;
+    d.querySelector("button").onclick = () => { URL.revokeObjectURL(f.url); fotos[id].splice(i, 1); renderSlot(id); atualizar(); };
+    t.appendChild(d);
+  });
+  const n = fotos[id].length, slot = $("slot_" + id);
+  slot.classList.toggle("ok", n > 0);
+  slot.querySelector(".st").textContent = n ? (n > 1 ? `${n} fotos` : "OK") : "Falta";
+}
+document.querySelectorAll("input[type=file][data-slot]").forEach(inp => inp.addEventListener("change", async e => {
+  const id = inp.dataset.slot, lista = [...e.target.files]; inp.value = "";
+  for (const f of lista){ if (!f.type.startsWith("image/")) continue; const r = await reduzirImagem(f); fotos[id].push({ file: r, url: URL.createObjectURL(r) }); }
+  renderSlot(id); atualizar();
+}));
+const todasFotos = () => SLOTS.flatMap(s => fotos[s.id].map(f => f.file));
+const faltando = () => SLOTS.filter(s => !fotos[s.id].length);
+
+function blobParaBase64(blob){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
+}
+function checarFoto(r){
+  if (r === false) throw new Error("falha ao gravar a foto");
+  if (typeof r === "string" && r) throw new Error(r);
+}
+async function copiarTexto(t){
+  if (window.AndroidApp){ try{ if (AndroidApp.copiar(t)) return true; }catch(e){} }
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+    let ok = false; try{ ok = document.execCommand("copy"); }catch(_){} ta.remove(); return ok;
+  }
+}
+
+$("btnEnviar").addEventListener("click", async () => {
+  if (!val("ocorrencia")){ $("ocorrencia").classList.add("invalid"); $("ocorrencia").scrollIntoView({behavior:"smooth", block:"center"}); toast("Preencha o número da ocorrência (*)"); return; }
+  const falta = faltando();
+  if (falta.length && !confirm(`Faltam ${falta.length} foto(s):\n\n• ${falta.map(s => s.rotulo).join("\n• ")}\n\nEnviar mesmo assim?`)) return;
+  const msg = montarMensagem(), files = todasFotos();
+  const fone = val("fone").replace(/\D/g, "");
+  const link = fone ? `https://wa.me/${fone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+  if (window.AndroidApp){
+    if (files.length){
+      toast("Preparando fotos…");
+      try{ AndroidApp.limpar(); for (const f of files) checarFoto(AndroidApp.addFoto(await blobParaBase64(f))); }
+      catch(e){ toast("Erro ao preparar as fotos: " + (e.message || e)); return; }
+      await copiarTexto(msg);
+      AndroidApp.enviar(msg, fone);
+      toast("Texto também copiado: se não aparecer, é só colar.");
+    } else AndroidApp.abrir(link);
+    return;
+  }
+  if (files.length){
+    if (navigator.canShare && navigator.canShare({files})){
+      await copiarTexto(msg);
+      try{ await navigator.share({files, text: msg}); toast("Escolha o WhatsApp. O texto também foi copiado."); }
+      catch(e){ if (e.name !== "AbortError") toast("Não foi possível compartilhar as fotos."); }
+      return;
+    }
+    toast("Este navegador não envia fotos direto. Anexe as fotos no WhatsApp.");
+  }
+  window.open(link, "_blank");
+});
+
+$("btnCopiar").addEventListener("click", async () => toast(await copiarTexto(montarMensagem()) ? "Texto copiado!" : "Não foi possível copiar"));
+
+$("btnLimpar").addEventListener("click", () => {
+  if (!confirm("Limpar os dados e todas as fotos?")) return;
+  const fone = $("fone").value; $("f").reset(); $("fone").value = fone;
+  SLOTS.forEach(s => { fotos[s.id].forEach(f => URL.revokeObjectURL(f.url)); fotos[s.id] = []; renderSlot(s.id); });
+  atualizar(); window.scrollTo({top:0, behavior:"smooth"});
+});
+
+carregar();
+SLOTS.forEach(s => renderSlot(s.id));
+atualizar();
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
