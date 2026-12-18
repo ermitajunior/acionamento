@@ -124,7 +124,7 @@
       <div class="thumbs" id="th_pda"></div>
     </div>
     <div class="slot" id="slot_medidor">
-      <div class="tit">📷 Foto do medidor<span class="st">Falta</span></div>
+      <div class="tit">📷 Foto do medidor (COM COORDENADAS)<span class="st">Falta</span></div>
       <div class="bts">
         <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="medidor"></label>
         <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="medidor"></label>
@@ -136,7 +136,7 @@
   <section class="card">
     <h2>🔌 Trafo instalado</h2>
     <div class="slot" id="slot_patrimonio">
-      <div class="tit">📷 Foto do patrimônio<span class="st">Falta</span></div>
+      <div class="tit">📷 Foto do patrimônio (COM COORDENADAS)<span class="st">Falta</span></div>
       <div class="bts">
         <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="patrimonio"></label>
         <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="patrimonio"></label>
@@ -144,7 +144,7 @@
       <div class="thumbs" id="th_patrimonio"></div>
     </div>
     <div class="slot" id="slot_placa_inst">
-      <div class="tit">📷 Foto da placa com número de série<span class="st">Falta</span></div>
+      <div class="tit">📷 Foto da placa com número de série (COM COORDENADAS)<span class="st">Falta</span></div>
       <div class="bts">
         <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="placa_inst"></label>
         <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="placa_inst"></label>
@@ -152,7 +152,7 @@
       <div class="thumbs" id="th_placa_inst"></div>
     </div>
     <div class="slot" id="slot_poste">
-      <div class="tit">📷 Foto do transformador instalado no poste pegando patrimônio<span class="st">Falta</span></div>
+      <div class="tit">📷 Foto do transformador instalado no poste pegando patrimônio (COM COORDENADAS)<span class="st">Falta</span></div>
       <div class="bts">
         <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="poste"></label>
         <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="poste"></label>
@@ -160,7 +160,7 @@
       <div class="thumbs" id="th_poste"></div>
     </div>
     <div class="slot" id="slot_esforco">
-      <div class="tit">📷 Foto do esforço do poste<span class="st">Falta</span></div>
+      <div class="tit">📷 Foto do esforço do poste (COM COORDENADAS)<span class="st">Falta</span></div>
       <div class="bts">
         <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="esforco"></label>
         <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="esforco"></label>
@@ -172,7 +172,7 @@
   <section class="card">
     <h2>♻️ Trafo retirado</h2>
     <div class="slot" id="slot_placa_ret">
-      <div class="tit">📷 Foto da placa do retirado<span class="st">Falta</span></div>
+      <div class="tit">📷 Foto da placa do retirado (COM COORDENADAS)<span class="st">Falta</span></div>
       <div class="bts">
         <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="placa_ret"></label>
         <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="placa_ret"></label>
@@ -180,7 +180,7 @@
       <div class="thumbs" id="th_placa_ret"></div>
     </div>
     <div class="slot" id="slot_trafo_ret">
-      <div class="tit">📷 Foto do transformador retirado<span class="st">Falta</span></div>
+      <div class="tit">📷 Foto do transformador retirado (COM COORDENADAS)<span class="st">Falta</span></div>
       <div class="bts">
         <label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-slot="trafo_ret"></label>
         <label>🖼️ Galeria<input type="file" accept="image/*" multiple hidden data-slot="trafo_ret"></label>
@@ -217,13 +217,13 @@
 const SLOTS = [
   { id: "formulario", rotulo: "Foto do formulário", grupo: "Registros" },
   { id: "pda", rotulo: "Foto da ocorrência no PDA", grupo: "Registros" },
-  { id: "medidor", rotulo: "Foto do medidor", grupo: "Registros" },
-  { id: "patrimonio", rotulo: "Foto do patrimônio", grupo: "Trafo instalado" },
-  { id: "placa_inst", rotulo: "Foto da placa com número de série", grupo: "Trafo instalado" },
-  { id: "poste", rotulo: "Foto do transformador instalado no poste pegando patrimônio", grupo: "Trafo instalado" },
-  { id: "esforco", rotulo: "Foto do esforço do poste", grupo: "Trafo instalado" },
-  { id: "placa_ret", rotulo: "Foto da placa do retirado", grupo: "Trafo retirado" },
-  { id: "trafo_ret", rotulo: "Foto do transformador retirado", grupo: "Trafo retirado" }
+  { id: "medidor", rotulo: "Foto do medidor (COM COORDENADAS)", grupo: "Registros" },
+  { id: "patrimonio", rotulo: "Foto do patrimônio (COM COORDENADAS)", grupo: "Trafo instalado" },
+  { id: "placa_inst", rotulo: "Foto da placa com número de série (COM COORDENADAS)", grupo: "Trafo instalado" },
+  { id: "poste", rotulo: "Foto do transformador instalado no poste pegando patrimônio (COM COORDENADAS)", grupo: "Trafo instalado" },
+  { id: "esforco", rotulo: "Foto do esforço do poste (COM COORDENADAS)", grupo: "Trafo instalado" },
+  { id: "placa_ret", rotulo: "Foto da placa do retirado (COM COORDENADAS)", grupo: "Trafo retirado" },
+  { id: "trafo_ret", rotulo: "Foto do transformador retirado (COM COORDENADAS)", grupo: "Trafo retirado" }
 ];
 const STORE_KEY = "troca_v1";
 const $ = id => document.getElementById(id);
