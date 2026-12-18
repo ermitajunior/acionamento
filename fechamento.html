@@ -236,6 +236,12 @@ function renderFotos(){
 }
 ["fotoCamera","fotoGaleria"].forEach(id => $(id).addEventListener("change", e => { adicionarFotos([...e.target.files]); e.target.value = ""; }));
 
+// App 1.3+: "" = ok, texto = motivo do erro. Apps antigos: true/false.
+function checarFoto(r){
+  if (r === false) throw new Error("falha ao gravar a foto");
+  if (typeof r === "string" && r) throw new Error(r);
+}
+
 function blobParaBase64(blob){
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
 }
@@ -257,8 +263,8 @@ $("btnEnviar").addEventListener("click", async () => {
   if (window.AndroidApp){
     if (fotos.length){
       toast("Preparando fotos…");
-      try{ AndroidApp.limpar(); for (const f of fotos) AndroidApp.addFoto(await blobParaBase64(f.file)); }
-      catch(e){ toast("Erro ao preparar as fotos."); return; }
+      try{ AndroidApp.limpar(); for (const f of fotos) checarFoto(AndroidApp.addFoto(await blobParaBase64(f.file))); }
+      catch(e){ toast("Erro ao preparar as fotos: " + (e.message || e)); return; }
       await copiarTexto(msg);
       AndroidApp.enviar(msg, fone);
       toast("Texto também copiado: se não aparecer, é só colar.");
