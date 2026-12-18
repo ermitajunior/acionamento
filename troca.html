@@ -207,8 +207,7 @@
       <div><label class="field" for="hora">Hora</label><input type="time" id="hora"></div>
     </div>
     <button type="button" class="agora" id="btnAgora">🕒 Usar data e hora de agora</button>
-    <label class="field" for="supervisor">Aut. supervisor</label>
-    <input type="text" id="supervisor">
+    <div class="hint" style="margin-top:12px">✍️ <b>Aut. supervisor</b>: o campo sai em branco no formulário, para assinar depois de impresso.</div>
     <div class="grid2">
       <div><label class="field" for="sigod">Equipe SIGOD</label><input type="text" id="sigod"></div>
       <div><label class="field" for="viatura">Viatura</label><input type="text" id="viatura"></div>
@@ -356,7 +355,7 @@ const fotos = {}; SLOTS.forEach(s => fotos[s.id] = []);   // { file, url } por i
 
 const TEXTOS = ["ocorrencia","cdc","polo","cidade","endereco","sgd_trafo","sgd_chave","data_fab","material",
   "i_serie","i_patrimonio","i_fabricante","i_impedancia","r_serie","r_patrimonio","r_fabricante","r_impedancia",
-  "eletricista","data","hora","supervisor","sigod","viatura","fone"];
+  "eletricista","data","hora","sigod","viatura","fone"];
 const ESCOLHAS = ["area","problema","i_tensao","r_tensao","i_potencia","r_potencia"];
 const escolha = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
 function dados(){ const d = {}; TEXTOS.forEach(k => d[k] = val(k)); ESCOLHAS.forEach(n => d[n] = escolha(n)); return d; }
@@ -376,7 +375,7 @@ function montarMensagem(){
        + linha("Fabricante", d[x+"_fabricante"]) + linha("Impedância", d[x+"_impedancia"]) + linha("Potência", d[x+"_potencia"]);
   });
   m += "\n" + linha("Eletricista", d.eletricista) + linha("Data/hora", [dataBR(d.data), d.hora].filter(Boolean).join(" "))
-     + linha("Aut. supervisor", d.supervisor) + linha("Equipe SIGOD", d.sigod) + linha("Viatura", d.viatura);
+     + linha("Equipe SIGOD", d.sigod) + linha("Viatura", d.viatura);
   let grupo = "";
   SLOTS.forEach(s => {
     if (s.grupo !== grupo){ grupo = s.grupo; m += `\n*FOTOS – ${grupo.toUpperCase()}*\n`; }
@@ -483,7 +482,7 @@ function desenharFormulario(d){
   if (db.length === 3){ txt(db[0], 125, 261, 3.4, true, AZUL, "center"); txt(db[1], 138.5, 261, 3.4, true, AZUL, "center"); txt(db[2], 153, 261, 3.4, true, AZUL, "center"); }
   txt("DATA", 139, 267, 2.8, false, PRETO, "center");
   traco(168, 262, 198); if (d.hora) txt(d.hora, 183, 261, 3.4, true, AZUL, "center"); txt("HORA", 183, 267, 2.8, false, PRETO, "center");
-  traco(14, 282, 102); if (d.supervisor) valor(d.supervisor, 14, 102, 282, 3.6); txt("AUT. SUPERVISOR", 58, 287, 2.8, false, PRETO, "center");
+  traco(14, 282, 102); txt("AUT. SUPERVISOR", 58, 287, 2.8, false, PRETO, "center");
   txt("EQUIPE", 118, 276, 2.7); campo("SIGOD:", d.sigod, 118, 281, 170); campo("VIATURA:", d.viatura, 118, 289, 170);
 
   const t = new Date(), z = n => String(n).padStart(2, "0");
@@ -657,8 +656,8 @@ $("btnCopiar").addEventListener("click", async () => toast(await copiarTexto(mon
 
 $("btnLimpar").addEventListener("click", () => {
   if (!confirm("Limpar os dados e todas as fotos?")) return;
-  const fone = $("fone").value, ele = $("eletricista").value, sup = $("supervisor").value, sig = $("sigod").value, via = $("viatura").value;
-  $("f").reset(); $("fone").value = fone; $("eletricista").value = ele; $("supervisor").value = sup; $("sigod").value = sig; $("viatura").value = via;
+  const fone = $("fone").value, ele = $("eletricista").value, sig = $("sigod").value, via = $("viatura").value;
+  $("f").reset(); $("fone").value = fone; $("eletricista").value = ele; $("sigod").value = sig; $("viatura").value = via;
   agora(); $("previaForm").style.display = "none";
   SLOTS.forEach(s => { fotos[s.id].forEach(f => URL.revokeObjectURL(f.url)); fotos[s.id] = []; renderSlot(s.id); });
   atualizar(); window.scrollTo({top:0, behavior:"smooth"});
