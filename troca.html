@@ -82,6 +82,21 @@
   .med{position:relative}
   .med input{padding-right:48px}
   .med span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid2 label.field{margin-top:14px}
+  input[type=date],input[type=time]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .lista{display:flex;flex-direction:column;gap:8px}
+  .lista label{display:flex;align-items:center;gap:10px;background:var(--chip);border:1px solid var(--line);padding:11px 12px;border-radius:10px;font-weight:600;font-size:.92rem;cursor:pointer}
+  .lista input{width:18px;height:18px;accent-color:var(--accent);margin:0;flex:0 0 auto}
+  .lista label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+  .fixo{padding:11px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-weight:600}
+  .agora{margin-top:10px;background:var(--chip);border:1px solid var(--line);color:var(--accent);padding:9px 14px;border-radius:8px;font-weight:700}
+  .gera{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .gera button{background:var(--accent);color:#fff;font-size:1rem;padding:14px 8px}
+  .gera button:disabled{opacity:.6}
+  .btn-tudo{width:100%;margin-top:10px;background:var(--wa);color:#fff;font-size:1rem;padding:15px 10px}
+  .btn-tudo:disabled{opacity:.6}
+  #previaForm{display:none;width:100%;margin-top:12px;border:1px solid var(--line);border-radius:8px}
 </style>
 </head>
 <body>
@@ -91,19 +106,115 @@
 <form id="f" autocomplete="off" onsubmit="return false">
 
   <section class="card">
-    <h2>📝 Dados da troca</h2>
-    <label class="field" for="ocorrencia">Número da ocorrência <span class="req">*</span></label>
+    <h2>👤 Dados do cliente</h2>
+    <label class="field" for="ocorrencia">N. da ocorrência ou OS <span class="req">*</span></label>
     <input type="text" id="ocorrencia" inputmode="numeric">
-    <label class="field" for="pot_inst">Potência do transformador instalado</label>
-    <div class="med"><input type="text" id="pot_inst" inputmode="decimal"><span>kVA</span></div>
-    <label class="field" for="pot_ret">Potência do transformador retirado</label>
-    <div class="med"><input type="text" id="pot_ret" inputmode="decimal"><span>kVA</span></div>
-    <label class="field">Tensão primária</label>
-    <div class="chips" id="tensao">
-      <label><input type="radio" name="tensao" value="13,8 kV">13,8 kV</label>
-      <label><input type="radio" name="tensao" value="34,5 kV">34,5 kV</label>
+    <label class="field">Área</label>
+    <div class="chips">
+      <label><input type="radio" name="area" value="Rural">Rural</label>
+      <label><input type="radio" name="area" value="Urbano">Urbano</label>
+    </div>
+    <label class="field" for="cdc">CDC do cliente</label>
+    <input type="text" id="cdc" inputmode="numeric">
+    <div class="grid2">
+      <div><label class="field" for="polo">Polo</label><input type="text" id="polo"></div>
+      <div><label class="field" for="cidade">Cidade</label><input type="text" id="cidade"></div>
+    </div>
+    <label class="field" for="endereco">Endereço do cliente</label>
+    <textarea id="endereco" rows="2"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>📝 Dados do transformador instalado</h2>
+    <label class="field" for="sgd_trafo">Número da instalação do transformador no SGD</label>
+    <input type="text" id="sgd_trafo" inputmode="numeric">
+    <label class="field" for="sgd_chave">Número da instalação da chave no SGD</label>
+    <input type="text" id="sgd_chave" inputmode="numeric">
+    <label class="field" for="data_fab">Data de fabricação</label>
+    <input type="text" id="data_fab" placeholder="mm/aaaa">
+    <label class="field">Problema do trafo</label>
+    <div class="chips">
+      <label><input type="radio" name="problema" value="Queimado">Queimado</label>
+      <label><input type="radio" name="problema" value="Avariado">Avariado</label>
+      <label><input type="radio" name="problema" value="Furtado">Furtado</label>
+    </div>
+    <label class="field" for="material">Material utilizado</label>
+    <textarea id="material" rows="2"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>🔌 Transformador instalado</h2>
+    <label class="field" for="i_serie">N. de série</label>
+    <input type="text" id="i_serie">
+    <label class="field" for="i_patrimonio">Patrimônio</label>
+    <input type="text" id="i_patrimonio">
+    <label class="field">Tensão primária (kV)</label>
+    <div class="chips">
+      <label><input type="radio" name="i_tensao" value="13,8/7,97">13,8/7,97</label>
+      <label><input type="radio" name="i_tensao" value="34,5/19,9">34,5/19,9</label>
+    </div>
+    <label class="field">Tensão secundária</label>
+    <div class="fixo">230/115 V</div>
+    <label class="field" for="i_fabricante">Fabricante</label>
+    <input type="text" id="i_fabricante">
+    <label class="field" for="i_impedancia">Impedância</label>
+    <input type="text" id="i_impedancia" inputmode="decimal">
+    <label class="field">Potência do instalado</label>
+    <div class="lista">
+      <label><input type="radio" name="i_potencia" value="90047 - TRAFO - 7.9 KV 5 KVA">90047 - TRAFO - 7.9 KV 5 KVA</label>
+      <label><input type="radio" name="i_potencia" value="90044 - TRAFO - 7.9 KV 10 KVA">90044 - TRAFO - 7.9 KV 10 KVA</label>
+      <label><input type="radio" name="i_potencia" value="90045 - TRAFO - 7.9 KV 15 KVA">90045 - TRAFO - 7.9 KV 15 KVA</label>
+      <label><input type="radio" name="i_potencia" value="08850 - TRAFO - 19.9 KV 5 KVA">08850 - TRAFO - 19.9 KV 5 KVA</label>
+      <label><input type="radio" name="i_potencia" value="90064 - TRAFO - 19.9 KV 10 KVA">90064 - TRAFO - 19.9 KV 10 KVA</label>
     </div>
   </section>
+
+  <section class="card">
+    <h2>♻️ Transformador retirado</h2>
+    <label class="field" for="r_serie">N. de série</label>
+    <input type="text" id="r_serie">
+    <label class="field" for="r_patrimonio">Patrimônio</label>
+    <input type="text" id="r_patrimonio">
+    <label class="field">Tensão primária (kV)</label>
+    <div class="chips">
+      <label><input type="radio" name="r_tensao" value="13,8/7,97">13,8/7,97</label>
+      <label><input type="radio" name="r_tensao" value="34,5/19,9">34,5/19,9</label>
+    </div>
+    <label class="field">Tensão secundária</label>
+    <div class="fixo">230/115 V</div>
+    <label class="field" for="r_fabricante">Fabricante</label>
+    <input type="text" id="r_fabricante">
+    <label class="field" for="r_impedancia">Impedância</label>
+    <input type="text" id="r_impedancia" inputmode="decimal">
+    <label class="field">Potência do retirado</label>
+    <div class="lista">
+      <label><input type="radio" name="r_potencia" value="90047 - TRAFO - 7.9 KV 5 KVA">90047 - TRAFO - 7.9 KV 5 KVA</label>
+      <label><input type="radio" name="r_potencia" value="90044 - TRAFO - 7.9 KV 10 KVA">90044 - TRAFO - 7.9 KV 10 KVA</label>
+      <label><input type="radio" name="r_potencia" value="90045 - TRAFO - 7.9 KV 15 KVA">90045 - TRAFO - 7.9 KV 15 KVA</label>
+      <label><input type="radio" name="r_potencia" value="08850 - TRAFO - 19.9 KV 5 KVA">08850 - TRAFO - 19.9 KV 5 KVA</label>
+      <label><input type="radio" name="r_potencia" value="90064 - TRAFO - 19.9 KV 10 KVA">90064 - TRAFO - 19.9 KV 10 KVA</label>
+      <label><input type="radio" name="r_potencia" value="TRAFO - 7.9 KV 3 KVA">TRAFO - 7.9 KV 3 KVA</label>
+      <label><input type="radio" name="r_potencia" value="TRAFO - 19.9 KV 3 KVA">TRAFO - 19.9 KV 3 KVA</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>✍️ Responsáveis</h2>
+    <label class="field" for="eletricista">Eletricista</label>
+    <input type="text" id="eletricista">
+    <div class="grid2">
+      <div><label class="field" for="data">Data</label><input type="date" id="data"></div>
+      <div><label class="field" for="hora">Hora</label><input type="time" id="hora"></div>
+    </div>
+    <button type="button" class="agora" id="btnAgora">🕒 Usar data e hora de agora</button>
+    <label class="field" for="supervisor">Aut. supervisor</label>
+    <input type="text" id="supervisor">
+    <div class="grid2">
+      <div><label class="field" for="sigod">Equipe SIGOD</label><input type="text" id="sigod"></div>
+      <div><label class="field" for="viatura">Viatura</label><input type="text" id="viatura"></div>
+    </div>
+  </section>
+
 
   <section class="card">
     <h2>📋 Registros</h2>
@@ -192,6 +303,18 @@
   <div class="obs"><span class="ot">⚠️ Observação</span>Todas as fotos devem ser registradas com coordenadas. As fotos do botão <b>Tirar foto (UTM)</b> já saem com a UTM, a latitude/longitude e a data e hora gravadas na imagem. Fotos da <b>Galeria</b> precisam ter as coordenadas gravadas pela câmera.</div>
 
   <section class="card">
+    <h2>📄 Formulário preenchido</h2>
+    <div class="hint" style="margin-top:0">Gera o <b>Controle de Saída de Transformadores Monofásicos</b> com os dados desta página, no formato da folha.</div>
+    <div class="gera">
+      <button type="button" id="btnPdf">📄 Gerar PDF</button>
+      <button type="button" id="btnJpg">🖼️ Gerar JPEG</button>
+    </div>
+    <button type="button" class="btn-tudo" id="btnTudo">📲 Enviar formulário + fotos no WhatsApp</button>
+    <div class="hint">Vai a imagem do formulário preenchido primeiro e, depois, todas as fotos anexadas, na ordem da lista.</div>
+    <img id="previaForm" alt="Prévia do formulário preenchido">
+  </section>
+
+  <section class="card">
     <h2>Envio</h2>
     <label class="field" for="fone">Número do WhatsApp de destino (opcional)</label>
     <input type="tel" id="fone" inputmode="numeric" placeholder="Ex.: 5592999999999">
@@ -226,22 +349,37 @@ const SLOTS = [
   { id: "placa_ret", rotulo: "Foto da placa do retirado (COM COORDENADAS)", grupo: "Trafo retirado" },
   { id: "trafo_ret", rotulo: "Foto do transformador retirado (COM COORDENADAS)", grupo: "Trafo retirado" }
 ];
-const STORE_KEY = "troca_v1";
+const STORE_KEY = "troca_v2";
 const $ = id => document.getElementById(id);
 const val = id => $(id).value.trim();
 const fotos = {}; SLOTS.forEach(s => fotos[s.id] = []);   // { file, url } por item
 
+const TEXTOS = ["ocorrencia","cdc","polo","cidade","endereco","sgd_trafo","sgd_chave","data_fab","material",
+  "i_serie","i_patrimonio","i_fabricante","i_impedancia","r_serie","r_patrimonio","r_fabricante","r_impedancia",
+  "eletricista","data","hora","supervisor","sigod","viatura","fone"];
+const ESCOLHAS = ["area","problema","i_tensao","r_tensao","i_potencia","r_potencia"];
+const escolha = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
+function dados(){ const d = {}; TEXTOS.forEach(k => d[k] = val(k)); ESCOLHAS.forEach(n => d[n] = escolha(n)); return d; }
+const dataBR = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+
 function montarMensagem(){
-  const v = x => x ? x : "—";
-  const kva = id => val(id) ? `${val(id)} kVA` : "—";
+  const d = dados(), v = x => x ? x : "—";
+  const linha = (r, x) => `*${r}:* ${v(x)}\n`;
   let m = "*TROCA DE TRANSFORMADOR*\n\n";
-  m += `*Número da ocorrência:* ${v(val("ocorrencia"))}\n`;
-  m += `*Potência do transformador instalado:* ${kva("pot_inst")}\n`;
-  m += `*Potência do transformador retirado:* ${kva("pot_ret")}\n`;
-  m += `*Tensão primária:* ${(document.querySelector('input[name="tensao"]:checked') || {}).value || "—"}\n`;
+  m += "*DADOS DO CLIENTE*\n" + linha("N. da ocorrência ou OS", d.ocorrencia) + linha("Área", d.area) + linha("CDC do cliente", d.cdc)
+     + linha("Polo", d.polo) + linha("Cidade", d.cidade) + linha("Endereço", d.endereco);
+  m += "\n*DADOS DO TRANSFORMADOR INSTALADO*\n" + linha("Instalação do trafo no SGD", d.sgd_trafo) + linha("Instalação da chave no SGD", d.sgd_chave)
+     + linha("Data de fabricação", d.data_fab) + linha("Problema do trafo", d.problema) + linha("Material utilizado", d.material);
+  [["i","TRANSFORMADOR INSTALADO"],["r","TRANSFORMADOR RETIRADO"]].forEach(([x, t]) => {
+    m += `\n*${t}*\n` + linha("N. de série", d[x+"_serie"]) + linha("Patrimônio", d[x+"_patrimonio"])
+       + linha("Tensão primária", d[x+"_tensao"] ? d[x+"_tensao"] + " kV" : "") + linha("Tensão secundária", "230/115 V")
+       + linha("Fabricante", d[x+"_fabricante"]) + linha("Impedância", d[x+"_impedancia"]) + linha("Potência", d[x+"_potencia"]);
+  });
+  m += "\n" + linha("Eletricista", d.eletricista) + linha("Data/hora", [dataBR(d.data), d.hora].filter(Boolean).join(" "))
+     + linha("Aut. supervisor", d.supervisor) + linha("Equipe SIGOD", d.sigod) + linha("Viatura", d.viatura);
   let grupo = "";
   SLOTS.forEach(s => {
-    if (s.grupo !== grupo){ grupo = s.grupo; m += `\n*${grupo.toUpperCase()}*\n`; }
+    if (s.grupo !== grupo){ grupo = s.grupo; m += `\n*FOTOS – ${grupo.toUpperCase()}*\n`; }
     const n = fotos[s.id].length;
     m += `${n ? "✅" : "❌"} ${s.rotulo}${n > 1 ? ` (${n})` : ""}\n`;
   });
@@ -254,14 +392,184 @@ function toast(t){
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 3000);
 }
 
-function salvar(){ try{ const d = {}; ["ocorrencia","pot_inst","pot_ret","fone"].forEach(k => d[k] = $(k).value); d.__tensao = (document.querySelector('input[name="tensao"]:checked') || {}).value || ""; localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
-function carregar(){ try{ const d = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); Object.keys(d).forEach(k => { if ($(k) && $(k).tagName === "INPUT") $(k).value = d[k]; }); document.querySelectorAll('input[name="tensao"]').forEach(r => r.checked = r.value === d.__tensao); }catch(e){} }
+function salvar(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(dados())); }catch(e){} }
+function carregar(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    TEXTOS.forEach(k => { if (typeof d[k] === "string") $(k).value = d[k]; });
+    ESCOLHAS.forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.checked = r.value === d[n]));
+  }catch(e){}
+}
 function atualizar(){ $("preview").textContent = montarMensagem(); salvar(); }
-document.addEventListener("input", e => {
-  if (e.target.id === "pot_inst" || e.target.id === "pot_ret") e.target.value = e.target.value.replace(/[^0-9.,]/g, "");
-  e.target.classList && e.target.classList.remove("invalid"); atualizar();
-});
-document.addEventListener("change", e => { if (e.target.name === "tensao") atualizar(); });
+function agora(){
+  const z = n => String(n).padStart(2, "0"), t = new Date();
+  $("data").value = `${t.getFullYear()}-${z(t.getMonth()+1)}-${z(t.getDate())}`; $("hora").value = `${z(t.getHours())}:${z(t.getMinutes())}`;
+}
+document.addEventListener("input", e => { e.target.classList && e.target.classList.remove("invalid"); atualizar(); });
+document.addEventListener("change", e => { if (e.target.type === "radio") atualizar(); });
+$("btnAgora").addEventListener("click", () => { agora(); atualizar(); });
+
+// ===== Formulário "Controle de Saída de Transformadores Monofásicos" (A4) =====
+const POTENCIAS = ["90047 - TRAFO - 7.9 KV 5 KVA","90044 - TRAFO - 7.9 KV 10 KVA","90045 - TRAFO - 7.9 KV 15 KVA","08850 - TRAFO - 19.9 KV 5 KVA","90064 - TRAFO - 19.9 KV 10 KVA"];
+const EXTRAS = ["TRAFO - 7.9 KV 3 KVA","TRAFO - 19.9 KV 3 KVA"];
+
+function desenharFormulario(d){
+  const W = 1654, H = 2339, S = W / 210;           // A4 a 200 dpi; medidas em mm
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const PRETO = "#111", AZUL = "#0b3d91";
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  const fonte = (mm, b) => `${b ? "bold " : ""}${Math.round(mm * S)}px Arial, Helvetica, sans-serif`;
+  const larg = (s, mm, b) => { g.font = fonte(mm, b); return g.measureText(s).width / S; };
+  const txt = (s, x, y, mm = 2.7, b = false, cor = PRETO, al = "left") => { g.font = fonte(mm, b); g.fillStyle = cor; g.textAlign = al; g.textBaseline = "alphabetic"; g.fillText(s, x * S, y * S); };
+  const traco = (x1, y, x2) => { g.strokeStyle = PRETO; g.lineWidth = Math.max(1, 0.22 * S); g.beginPath(); g.moveTo(x1 * S, y * S); g.lineTo(x2 * S, y * S); g.stroke(); };
+  const caixa = (x, y, w, h) => { g.strokeStyle = PRETO; g.lineWidth = 0.4 * S; g.strokeRect(x * S, y * S, w * S, h * S); };
+  const ajusta = (v, max, mm) => { let t = mm; while (t > 2.1 && larg(v, t, true) > max) t -= 0.1; let s = v; while (s.length > 1 && larg(s, t, true) > max) s = s.slice(0, -1); return [s, t]; };
+  const valor = (v, x1, x2, y, mm = 3.3) => { v = String(v || "").trim(); if (!v) return; const [s, t] = ajusta(v, x2 - x1 - 1.2, mm); txt(s, x1 + 0.8, y - 0.7, t, true, AZUL); };
+  const campo = (rot, v, x, y, xf, mm = 2.7) => { txt(rot, x, y, mm); const x1 = x + larg(rot, mm) + 1; traco(x1, y + 0.7, xf); valor(v, x1, xf, y); return x1; };
+  const marca = (rot, sim, x, y, mm = 2.7, b = false) => {
+    const antes = rot ? rot + " (" : "(", vazio = "      ";
+    txt(antes + vazio + ")", x, y, mm, b);
+    if (sim){ const a = x + larg(antes, mm, b), z = x + larg(antes + vazio, mm, b); txt("X", (a + z) / 2, y + 0.2, 3.4, true, AZUL, "center"); }
+    return x + larg(antes + vazio + ")", mm, b);
+  };
+  const quebra = (v, max, mm) => { const ws = String(v || "").trim().split(/\s+/).filter(Boolean), ls = [""]; ws.forEach(w => { const t = (ls[ls.length-1] + " " + w).trim(); if (larg(t, mm, true) <= max || !ls[ls.length-1]) ls[ls.length-1] = t; else ls.push(w); }); return ls; };
+  const visto = (titulo, y) => txt("✓   " + titulo, 18, y, 2.9, true);
+
+  // Cabeçalho
+  txt("Grupo Energisa", 14, 16, 3.4, true, "#1f6fb2");
+  txt("CONTROLE DE SAÍDA DE TRANSFORMADORES MONOFÁSICOS", 105, 30, 4.3, true, PRETO, "center");
+
+  // Dados do cliente
+  visto("DADOS DO CLIENTE", 42);
+  campo("N. DA OCORRÊNCIA OU OS:", d.ocorrencia, 12, 50, 118);
+  let x = marca("ÁREA RURAL", d.area === "Rural", 124, 50); marca("URBANO", d.area === "Urbano", x + 6, 50);
+  campo("CDC DO CLIENTE:", d.cdc, 12, 58, 82); campo("POLO:", d.polo, 85, 58, 128); campo("CIDADE:", d.cidade, 131, 58, 198);
+  campo("ENDEREÇO DO CLIENTE:", d.endereco, 12, 66, 198);
+
+  // Dados do transformador instalado
+  visto("DADOS DO TRANSFORMADOR INSTALADO", 75);
+  campo("NÚMERO DA INSTALAÇÃO DO TRANSFORMADOR NO SGD:", d.sgd_trafo, 12, 83, 198);
+  campo("NÚMERO DA INSTALAÇÃO DA CHAVE NO SGD:", d.sgd_chave, 12, 91, 125); campo("DATA DE FABRICAÇÃO:", d.data_fab, 128, 91, 198);
+  txt("PROBLEMA DO TRAFO:", 12, 99); x = 12 + larg("PROBLEMA DO TRAFO:", 2.7) + 4;
+  ["Queimado","Avariado","Furtado"].forEach(p => { x = marca(p.toUpperCase(), d.problema === p, x, 99) + 6; });
+  const x1 = campo("MATERIAL UTILIZADO:", "", 12, 107, 198); traco(12, 115.7, 198);
+  const lm = quebra(d.material, 198 - x1 - 1.5, 3.3);
+  if (lm.length > 2){ lm[1] = lm.slice(1).join(" "); lm.length = 2; }
+  if (lm[0]) valor(lm[0], x1, 198, 107); if (lm[1]) valor(lm[1], 12, 198, 115);
+
+  // Caixas dos transformadores
+  [["TRANSFORMADOR INSTALADO", "i", 12], ["TRANSFORMADOR RETIRADO", "r", 108]].forEach(([tit, p, bx]) => {
+    caixa(bx, 122, 90, 62);
+    txt(tit, bx + 45, 131, 3.6, true, PRETO, "center");
+    campo("N. DE SÉRIE:", d[p+"_serie"], bx + 4, 141, bx + 86);
+    campo("PATRIMÔNIO:", d[p+"_patrimonio"], bx + 4, 149, bx + 86);
+    let tx = bx + 4; txt("TENSÃO PRIM (KV):", tx, 157, 2.5); tx += larg("TENSÃO PRIM (KV):", 2.5) + 1.5;
+    tx = marca("13,8/7,97", d[p+"_tensao"] === "13,8/7,97", tx, 157, 2.5) + 2; marca("34,5/19,9", d[p+"_tensao"] === "34,5/19,9", tx, 157, 2.5);
+    txt("TENSÃO SECUNDÁRIA: 230/115V", bx + 4, 165, 2.5);
+    campo("FABRICANTE:", d[p+"_fabricante"], bx + 4, 173, bx + 86);
+    campo("IMPEDÂNCIA:", d[p+"_impedancia"], bx + 4, 181, bx + 86);
+    // Potência
+    caixa(bx, 189, 90, 46);
+    txt(p === "i" ? "POTÊNCIA DO INSTALADO" : "POTÊNCIA DO RETIRADO", bx + 45, 198, 3.2, true, PRETO, "center");
+    POTENCIAS.forEach((o, k) => { const px = marca("", d[p+"_potencia"] === o, bx + 5, 206 + k * 6.6, 2.7, true); txt(o, px + 1.5, 206 + k * 6.6, 2.7, true); });
+  });
+  let ex = 112; EXTRAS.forEach(o => { ex = marca("", d.r_potencia === o, ex, 242, 2.2); txt(o, ex + 1, 242, 2.2); ex += larg(o, 2.2) + 5; });
+
+  // Assinaturas
+  traco(14, 262, 102); if (d.eletricista) valor(d.eletricista, 14, 102, 262, 3.6); txt("ELETRICISTA", 58, 267, 2.8, false, PRETO, "center");
+  const db = dataBR(d.data).split("/");
+  traco(118, 262, 160); txt("/", 132, 261.5, 3.2); txt("/", 145, 261.5, 3.2);
+  if (db.length === 3){ txt(db[0], 125, 261, 3.4, true, AZUL, "center"); txt(db[1], 138.5, 261, 3.4, true, AZUL, "center"); txt(db[2], 153, 261, 3.4, true, AZUL, "center"); }
+  txt("DATA", 139, 267, 2.8, false, PRETO, "center");
+  traco(168, 262, 198); if (d.hora) txt(d.hora, 183, 261, 3.4, true, AZUL, "center"); txt("HORA", 183, 267, 2.8, false, PRETO, "center");
+  traco(14, 282, 102); if (d.supervisor) valor(d.supervisor, 14, 102, 282, 3.6); txt("AUT. SUPERVISOR", 58, 287, 2.8, false, PRETO, "center");
+  txt("EQUIPE", 118, 276, 2.7); campo("SIGOD:", d.sigod, 118, 281, 170); campo("VIATURA:", d.viatura, 118, 289, 170);
+
+  const t = new Date(), z = n => String(n).padStart(2, "0");
+  txt(`Gerado pelo DEOP-APOIO em ${z(t.getDate())}/${z(t.getMonth()+1)}/${t.getFullYear()} ${z(t.getHours())}:${z(t.getMinutes())}`, 198, 294.5, 1.9, false, "#888", "right");
+  return c;
+}
+
+// PDF de uma página A4 com a imagem do formulário (sem biblioteca)
+async function jpegParaPdf(jpg, w, h){
+  const img = new Uint8Array(await jpg.arrayBuffer()), enc = new TextEncoder(), partes = [], offs = [];
+  let pos = 0; const add = x => { const b = typeof x === "string" ? enc.encode(x) : x; partes.push(b); pos += b.length; };
+  add(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10]));  // %PDF-1.4 + linha binária
+  offs[1] = pos; add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  offs[2] = pos; add("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  offs[3] = pos; add("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  offs[4] = pos; add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`); add(img); add("\nendstream\nendobj\n");
+  const cs = "q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n";
+  offs[5] = pos; add(`5 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}endstream\nendobj\n`);
+  const xref = pos;
+  add("xref\n0 6\n0000000000 65535 f \n" + [1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, "0") + " 00000 n \n").join(""));
+  add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(partes, { type: "application/pdf" });
+}
+
+async function entregarArquivo(blob, nome, mime){
+  if (window.AndroidArquivos && AndroidArquivos.shareFile){
+    const m = AndroidArquivos.shareFile(await blobParaBase64(blob), nome, mime);
+    toast(m ? m : "Salvo em Download. Escolha para onde enviar.");
+    return;
+  }
+  const f = new File([blob], nome, { type: mime });
+  try{ if (navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: nome }); return; } }
+  catch(e){ if (e.name === "AbortError") return; }
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast("Arquivo baixado: " + nome);
+}
+
+async function gerarFormulario(tipo){
+  if (!val("ocorrencia")){ $("ocorrencia").classList.add("invalid"); $("ocorrencia").scrollIntoView({behavior:"smooth", block:"center"}); toast("Preencha o N. da ocorrência ou OS (*)"); return; }
+  ["btnPdf","btnJpg"].forEach(id => $(id).disabled = true);
+  try{
+    const d = dados(), c = desenharFormulario(d);
+    const jpg = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+    const prev = $("previaForm"); if (prev.src) URL.revokeObjectURL(prev.src); prev.src = URL.createObjectURL(jpg); prev.style.display = "block";
+    const base = `Controle_Saida_Trafo_${(d.ocorrencia || "").replace(/[^0-9A-Za-z-]/g, "")}_${(dataBR(d.data) || "").replace(/\//g, "-")}`.replace(/_+$/, "");
+    if (tipo === "pdf") await entregarArquivo(await jpegParaPdf(jpg, c.width, c.height), base + ".pdf", "application/pdf");
+    else await entregarArquivo(jpg, base + ".jpg", "image/jpeg");
+  }catch(e){ toast("Não foi possível gerar o arquivo: " + (e.message || e)); }
+  ["btnPdf","btnJpg"].forEach(id => $(id).disabled = false);
+}
+// Formulário (JPEG) + todas as fotos, juntos, para o WhatsApp
+async function enviarTudo(){
+  if (!val("ocorrencia")){ $("ocorrencia").classList.add("invalid"); $("ocorrencia").scrollIntoView({behavior:"smooth", block:"center"}); toast("Preencha o N. da ocorrência ou OS (*)"); return; }
+  const falta = faltando();
+  if (falta.length && !confirm(`Faltam ${falta.length} foto(s):\n\n• ${falta.map(s => s.rotulo).join("\n• ")}\n\nEnviar mesmo assim?`)) return;
+  $("btnTudo").disabled = true;
+  try{
+    const d = dados(), c = desenharFormulario(d);
+    const jpg = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+    const prev = $("previaForm"); if (prev.src) URL.revokeObjectURL(prev.src); prev.src = URL.createObjectURL(jpg); prev.style.display = "block";
+    const nomeForm = `Controle_Saida_Trafo_${(d.ocorrencia || "").replace(/[^0-9A-Za-z-]/g, "")}.jpg`;
+    const arquivos = [new File([jpg], nomeForm, { type: "image/jpeg" }), ...todasFotos()];
+    const legenda = ["*CONTROLE DE SAÍDA DE TRANSFORMADOR*", `OS: ${d.ocorrencia}`, d.cidade && `Cidade: ${d.cidade}`,
+      [dataBR(d.data), d.hora].filter(Boolean).join(" "), `${arquivos.length - 1} foto(s) anexada(s)`].filter(Boolean).join("\n");
+    const fone = val("fone").replace(/\D/g, "");
+    await copiarTexto(montarMensagem());
+    if (window.AndroidApp && AndroidApp.addFoto){
+      toast("Preparando formulário e fotos…");
+      AndroidApp.limpar();
+      for (const f of arquivos) checarFoto(AndroidApp.addFoto(await blobParaBase64(f)));
+      AndroidApp.enviar(legenda, fone);
+      toast("Os dados completos também foram copiados: é só colar, se quiser.");
+    } else if (navigator.canShare && navigator.canShare({ files: arquivos })){
+      try{ await navigator.share({ files: arquivos, text: legenda }); }
+      catch(e){ if (e.name !== "AbortError") toast("Não foi possível compartilhar."); }
+    } else {
+      toast("Este navegador não envia arquivos direto. Use o app DEOP-APOIO no celular.");
+    }
+  }catch(e){ toast("Erro ao preparar o envio: " + (e.message || e)); }
+  $("btnTudo").disabled = false;
+}
+$("btnTudo").addEventListener("click", enviarTudo);
+$("btnPdf").addEventListener("click", () => gerarFormulario("pdf"));
+$("btnJpg").addEventListener("click", () => gerarFormulario("jpg"));
 
 // ===== Fotos por item =====
 function reduzirImagem(file, max = 1600, q = 0.8){
@@ -349,12 +657,15 @@ $("btnCopiar").addEventListener("click", async () => toast(await copiarTexto(mon
 
 $("btnLimpar").addEventListener("click", () => {
   if (!confirm("Limpar os dados e todas as fotos?")) return;
-  const fone = $("fone").value; $("f").reset(); $("fone").value = fone;
+  const fone = $("fone").value, ele = $("eletricista").value, sup = $("supervisor").value, sig = $("sigod").value, via = $("viatura").value;
+  $("f").reset(); $("fone").value = fone; $("eletricista").value = ele; $("supervisor").value = sup; $("sigod").value = sig; $("viatura").value = via;
+  agora(); $("previaForm").style.display = "none";
   SLOTS.forEach(s => { fotos[s.id].forEach(f => URL.revokeObjectURL(f.url)); fotos[s.id] = []; renderSlot(s.id); });
   atualizar(); window.scrollTo({top:0, behavior:"smooth"});
 });
 
 carregar();
+if (!$("data").value) agora();
 SLOTS.forEach(s => renderSlot(s.id));
 atualizar();
 if ("serviceWorker" in navigator && location.protocol === "https:") {
