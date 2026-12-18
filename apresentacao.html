@@ -63,6 +63,24 @@
   .voltar:active{background:rgba(255,255,255,.2)}
 
   .auto{font-size:.75rem;font-weight:600;background:#e3f1e5;color:#2e7d32;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  input[type=time]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid2 label.field{margin-top:0}
+  .row{display:flex;gap:12px;align-items:flex-end}
+  .row > div{flex:1;min-width:0}
+  .row > .estreito{flex:0 0 120px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{background:var(--chip);border:1px solid var(--line);color:var(--ink);padding:12px;border-radius:10px;font-weight:700}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ck{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--chip);border:1px solid var(--line);color:var(--ink);padding:13px 14px;border-radius:10px;font-weight:600;margin-top:8px}
+  .ck .st{margin-left:auto;font-weight:800;color:#2e7d32}
+  .ck.on{background:#e3f1e5;border-color:#2e7d32}
+  .ck .bola{width:20px;height:20px;border-radius:50%;border:2px solid #9aa3b2;flex:0 0 auto}
+  .ck.on .bola{border-color:#2e7d32;background:#2e7d32;box-shadow:inset 0 0 0 3px #e3f1e5}
+  .eletr{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+  .eletr:first-of-type{border-top:none;margin-top:0;padding-top:0}
+  pre.previa{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.9rem;margin:8px 0 0;font-family:inherit}
+
 </style>
 </head>
 <body>
@@ -72,55 +90,83 @@
 <form id="f" autocomplete="off" onsubmit="return false">
 
   <section class="card">
-    <h2>Dados da equipe</h2>
+    <h2>👥 Apresentação de Equipe</h2>
+    <div class="seg" id="modo">
+      <button type="button" data-dupla="0">Solo</button>
+      <button type="button" data-dupla="1">Dupla</button>
+    </div>
+  </section>
 
-    <label class="field" for="equipe">🥇 EQUIPE <span class="req">*</span></label>
-    <input type="text" id="equipe">
-
-    <label class="field" for="pda">📲 PDA</label>
-    <input type="text" id="pda">
-
-    <label class="field" for="bodycam">📸 BODYCAM</label>
-    <input type="text" id="bodycam">
-
-    <label class="field" for="frota">🚘 Frota</label>
-    <input type="text" id="frota">
-
-    <label class="field">🛻 Veículo</label>
-    <div class="chips" id="veiculo">
-      <label><input type="radio" name="veiculo" value="Hilux 4X4">Hilux 4X4</label>
-      <label><input type="radio" name="veiculo" value="Hilux 4X4 MAGIRUS">Hilux 4X4 MAGIRUS</label>
-      <label><input type="radio" name="veiculo" value="Caminhão Linha Viva">Caminhão Linha Viva</label>
-      <label><input type="radio" name="veiculo" value="Moto">Moto</label>
-      <label><input type="radio" name="veiculo" value="Estrada/Saveiro">Estrada/Saveiro</label>
+  <section class="card">
+    <h2>🕒 Início de Turno</h2>
+    <div class="grid2">
+      <div><label class="field" for="horaInicio">⌚ Início <span class="req">*</span></label><input type="time" id="horaInicio"></div>
+      <div><label class="field" for="horaFim">⌚ Fim <span class="req">*</span></label><input type="time" id="horaFim"></div>
     </div>
 
-    <label class="field">⌚ Turno <span class="auto">automático</span></label>
-    <div class="chips" id="turnos">
-      <label><input type="radio" name="turno" value="Manhã">🌤️ Manhã</label>
-      <label><input type="radio" name="turno" value="Tarde">☀️ Tarde</label>
-      <label><input type="radio" name="turno" value="Noite">🌙 Noite</label>
+    <label class="field" for="equipe">⚡ Equipe <span class="req">*</span></label>
+    <input type="text" id="equipe" placeholder="XXXXXXX">
+
+    <label class="field" for="pda">🤖 PDA</label>
+    <input type="text" id="pda" inputmode="numeric" placeholder="XXXXX">
+
+    <label class="field" for="telefonePda">📱 Telefone do PDA</label>
+    <input type="tel" id="telefonePda" inputmode="tel" placeholder="(DD) 9 XXXX-XXXX" data-tel>
+
+    <label class="field" for="bodycam">📷 Bodycam</label>
+    <input type="text" id="bodycam" placeholder="XXXXXXXX">
+
+    <label class="field" for="localidade">📍 Localidade</label>
+    <input type="text" id="localidade" placeholder="Cidade-UF">
+
+    <div class="row" style="margin-top:14px">
+      <div>
+        <label class="field" for="veiculo" style="margin-top:0">Tipo Veículo</label>
+        <select id="veiculo">
+          <option value="">Escolher…</option>
+          <option>🛻 Hilux 4X4</option>
+          <option>🛻 Hilux 4X4 MAGIRUS</option>
+          <option>🚚 Caminhão Linha Viva</option>
+          <option>🛵 Moto</option>
+          <option>🚗 Estrada/Saveiro</option>
+        </select>
+      </div>
+      <div class="estreito">
+        <label class="field" for="frota" style="margin-top:0">Frota</label>
+        <input type="text" id="frota" placeholder="XXX/XXXX">
+      </div>
     </div>
-    <div class="hint">Preenchido pela hora do celular. Toque para trocar, se precisar.</div>
+  </section>
 
-    <label class="field" for="polo">📍 Polo</label>
-    <input type="text" id="polo">
+  <section class="card">
+    <h2>👷 Eletricistas</h2>
+    <div class="eletr">
+      <label class="field" for="nome1">👷 Eletricista 1 <span class="req">*</span></label>
+      <input type="text" id="nome1" placeholder="Nome do eletricista">
+      <label class="field" for="telefone1">📱 Telefone</label>
+      <input type="tel" id="telefone1" inputmode="tel" placeholder="(DD) 9 XXXX-XXXX" data-tel>
+    </div>
+    <div class="eletr" id="grupo2">
+      <label class="field" for="nome2">👷 Eletricista 2 <span class="req">*</span></label>
+      <input type="text" id="nome2" placeholder="Nome do eletricista">
+      <label class="field" for="telefone2">📱 Telefone</label>
+      <input type="tel" id="telefone2" inputmode="tel" placeholder="(DD) 9 XXXX-XXXX" data-tel>
+    </div>
+    <div class="hint" style="margin-top:8px">O telefone de cada eletricista fica lembrado e volta sozinho quando o mesmo nome for digitado de novo.</div>
+  </section>
 
-    <label class="field" for="eletr1">👷‍♂️ Eletr¹</label>
-    <input type="text" id="eletr1">
+  <section class="card">
+    <h2>📋 Checklists</h2>
+    <div id="checklists"></div>
+    <div class="hint" style="margin-top:8px">Só os marcados vão no texto. No dia seguinte eles abrem desmarcados.</div>
+  </section>
 
-    <label class="field" for="tl1">📲 TL¹</label>
-    <input type="tel" id="tl1" inputmode="numeric">
-
-    <label class="field" for="eletr2">👷‍♂️ Eletr²</label>
-    <input type="text" id="eletr2">
-
-    <label class="field" for="tl2">📲 TL²</label>
-    <input type="tel" id="tl2" inputmode="numeric">
-
-    <label class="field" for="tel3">📲 Tel³ PDA</label>
-    <input type="tel" id="tel3" inputmode="numeric">
-
+  <section class="card">
+    <h2>💬 Mensagem</h2>
+    <label class="field" for="frase">Frase (opcional)</label>
+    <textarea id="frase" rows="3" placeholder="Uma frase para o grupo (opcional)"></textarea>
+    <label class="field">Texto que vai ser enviado</label>
+    <pre class="previa" id="preview"></pre>
   </section>
 
   <section class="card">
@@ -142,10 +188,6 @@
     <label class="field" for="fone">Número do WhatsApp de destino (opcional)</label>
     <input type="tel" id="fone" inputmode="numeric" placeholder="Ex.: 5592999999999">
     <div class="hint">Com DDI 55 + DDD + número. Deixe vazio para escolher o contato ou grupo no WhatsApp.</div>
-    <details>
-      <summary>Ver prévia da mensagem</summary>
-      <pre id="preview"></pre>
-    </details>
   </section>
 
 </form>
@@ -160,81 +202,128 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const CAMPOS = [
-  ["equipe","🥇","EQUIPE"],
-  ["pda","📲","PDA"],
-  ["bodycam","📸","BODYCAM"],
-  ["frota","🚘","Frota"],
-  ["veiculo","🛻","Veículo"],
-  ["TURNO","None","None"],
-  ["polo","📍","Polo"],
-  ["eletr1","👷‍♂️","Eletr¹"],
-  ["tl1","📲","TL¹"],
-  ["eletr2","👷‍♂️","Eletr²"],
-  ["tl2","📲","TL²"],
-  ["tel3","📲","Tel³ PDA"]
-];
-const STORE_KEY = "apresentacao_v1";
+const STORE_KEY = "apresentacao_v2";
 const $ = id => document.getElementById(id);
-const val = id => $(id).value.trim();
-const checked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(e => e.value);
-const EMOJI_TURNO = {"Manhã":"🌤️","Tarde":"☀️","Noite":"🌙"};
+const CHECKLISTS = { checklistVeicular: "Checklist Veicular", checklistFerramental: "Checklist Ferramental", testeLuvas: "Teste de luvas" };
+const TEXTOS = ["horaInicio","horaFim","equipe","pda","telefonePda","bodycam","localidade","veiculo","frota","nome1","telefone1","nome2","telefone2","frase","fone"];
+const hojeISO = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
 
-function turnoPelaHora(){
-  const h = new Date().getHours();
-  return h >= 6 && h < 12 ? "Manhã" : h >= 12 && h < 18 ? "Tarde" : "Noite";
-}
-function marcarTurno(t){
-  document.querySelectorAll('input[name="turno"]').forEach(r => r.checked = r.value === t);
+// Estado salvo no aparelho (fica para o próximo turno)
+let f = { dupla: true, checklistsEm: "", telefones: [] };
+Object.keys(CHECKLISTS).forEach(c => f[c] = false);
+
+function salvar(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(f)); }catch(e){} }
+function carregar(){
+  try{ Object.assign(f, JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); }catch(e){}
+  if (!Array.isArray(f.telefones)) f.telefones = [];
+  // Checklists são de cada dia
+  if (f.checklistsEm !== hojeISO()){ Object.keys(CHECKLISTS).forEach(c => f[c] = false); f.checklistsEm = ""; }
+  TEXTOS.forEach(k => { if ($(k) && typeof f[k] === "string") $(k).value = f[k]; });
 }
 
+// (92) 9 9999-9999
+function formatarTelefone(v){
+  let d = String(v).replace(/\D/g, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  if (d.length === 11) return `(${d.slice(0,2)}) ${d[2]} ${d.slice(3,7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  if (d.length === 9) return `${d[0]} ${d.slice(1,5)}-${d.slice(5)}`;
+  return String(v).trim();
+}
+
+// Telefone lembrado por nome
+const chave = n => (n || "").trim().toUpperCase();
+function telefoneDe(nome){ const k = chave(nome); return k ? ((f.telefones.find(e => chave(e.nome) === k) || {}).telefone || "") : ""; }
+function lembrarTelefone(nome, tel){
+  const k = chave(nome); if (!k) return;
+  f.telefones = f.telefones.filter(e => chave(e.nome) !== k);
+  if (tel.trim()) f.telefones.unshift({ nome: nome.trim(), telefone: tel.trim() });
+  f.telefones = f.telefones.slice(0, 30);
+}
+
+// O texto (mesmo formato do app Apresentação de Equipe)
 function montarMensagem(){
-  const v = x => x ? x : "—";
-  const turno = checked("turno")[0] || "";
-  const hoje = new Date().toLocaleDateString("pt-BR");
-  let m = `*APRESENTAÇÃO DA EQUIPE* – ${hoje}\n`;
-  if (turno) m += `${EMOJI_TURNO[turno]} *${turno === "Manhã" ? "Bom dia" : turno === "Tarde" ? "Boa tarde" : "Boa noite"}!*\n`;
-  m += "\n";
-  CAMPOS.forEach(([id, emoji, rotulo]) => {
-    if (id === "TURNO") m += `⌚ *Turno* - ${v(turno)}\n`;
-    else if (id === "veiculo") m += `${emoji} *${rotulo}* - ${v(checked("veiculo")[0])}\n`;
-    else m += `${emoji} *${rotulo}* - ${v(val(id))}\n`;
+  const linha = (rotulo, valor) => (valor || "").trim() ? [`${rotulo}: ${valor.trim()}`] : [];
+  const hora = h => h ? `${h}h` : "";
+  const eletricista = (n, nome, tel) => [...((nome || "").trim() ? [`👷🏼‍♂️ Eletricista ${n}:`, nome.trim()] : []), ...linha("📱 Telefone", tel)];
+  const blocos = [
+    [...linha("⌚ Horário", [hora(f.horaInicio), hora(f.horaFim)].filter(Boolean).join(" às ")),
+     ...linha("⚡ Equipe", f.equipe), ...linha("🤖 PDA", f.pda), ...linha("📱 Telefone", f.telefonePda), ...linha("📷 BODYCAM", f.bodycam)],
+    [...linha("📍 Localidade", f.localidade), ...linha("Tipo Veículo", f.veiculo), ...linha("FROTA", f.frota)],
+    eletricista(1, f.nome1, f.telefone1),
+    f.dupla ? eletricista(2, f.nome2, f.telefone2) : [],
+    Object.keys(CHECKLISTS).flatMap(c => f[c] ? [`📝 ${CHECKLISTS[c]}: FEITO`] : []),
+    (f.frase || "").trim() ? [f.frase.trim()] : [],
+  ].filter(b => b.length);
+  return ["*Início de Turno*", ...blocos.map(b => b.join("\n"))].join("\n\n");
+}
+
+function atualizar(){ $("preview").textContent = montarMensagem(); salvar(); }
+
+// Campos de texto
+TEXTOS.forEach(k => {
+  const el = $(k); if (!el) return;
+  el.addEventListener("input", () => { f[k] = el.value; el.classList.remove("invalid"); atualizar(); });
+  el.addEventListener("change", () => {
+    if (el.dataset.tel !== undefined){ el.value = formatarTelefone(el.value); f[k] = el.value; }
+    atualizar();
   });
-  return m.trim();
+});
+// Eletricistas: lembrar e trazer o telefone
+[1, 2].forEach(n => {
+  const nome = $("nome" + n), tel = $("telefone" + n);
+  let antes = nome.value;
+  nome.addEventListener("focus", () => antes = nome.value);
+  nome.addEventListener("change", () => {
+    const lembrado = telefoneDe(nome.value);
+    if (lembrado) tel.value = lembrado;
+    else if (tel.value && tel.value === telefoneDe(antes)) tel.value = "";
+    f["telefone" + n] = tel.value; antes = nome.value; atualizar();
+  });
+  tel.addEventListener("change", () => { lembrarTelefone(nome.value, tel.value); atualizar(); });
+});
+
+// Solo / Dupla
+function setDupla(d){
+  f.dupla = d;
+  $("grupo2").style.display = d ? "" : "none";
+  document.querySelectorAll("#modo button").forEach(b => b.classList.toggle("on", (b.dataset.dupla === "1") === d));
+}
+document.querySelectorAll("#modo button").forEach(b => b.addEventListener("click", () => { setDupla(b.dataset.dupla === "1"); atualizar(); }));
+
+// Checklists
+function desenharChecklists(){
+  const box = $("checklists"); box.innerHTML = "";
+  Object.keys(CHECKLISTS).forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ck" + (f[c] ? " on" : "");
+    b.innerHTML = `<span class="bola"></span>📝 ${CHECKLISTS[c]}<span class="st">${f[c] ? "FEITO" : ""}</span>`;
+    b.addEventListener("click", () => { f[c] = !f[c]; f.checklistsEm = hojeISO(); desenharChecklists(); atualizar(); });
+    box.appendChild(b);
+  });
 }
 
 function toast(t){
   const el = $("toast"); el.textContent = t; el.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600);
 }
+const val = id => $(id).value.trim();
 
 function validar(){
-  const bad = !val("equipe");
-  $("equipe").classList.toggle("invalid", bad);
-  if (bad){ $("equipe").scrollIntoView({behavior:"smooth", block:"center"}); toast("Preencha a EQUIPE (*)"); }
-  return !bad;
+  const faltas = [];
+  if (!f.horaInicio) faltas.push(["horaInicio","início do horário"]);
+  if (!f.horaFim) faltas.push(["horaFim","fim do horário"]);
+  if (!(f.equipe || "").trim()) faltas.push(["equipe","equipe"]);
+  if (!(f.nome1 || "").trim()) faltas.push(["nome1","Eletricista 1"]);
+  if (f.dupla && !(f.nome2 || "").trim()) faltas.push(["nome2","Eletricista 2"]);
+  faltas.forEach(([id]) => $(id).classList.add("invalid"));
+  if (faltas.length){
+    $(faltas[0][0]).scrollIntoView({behavior:"smooth", block:"center"});
+    toast("Preencha: " + faltas.map(x => x[1]).join(", ") + ".");
+    return false;
+  }
+  return true;
 }
-
-// Os dados da equipe ficam salvos no aparelho (o turno não: ele é sempre pela hora)
-function salvar(){
-  try{
-    const d = {};
-    document.querySelectorAll("input[type=text],input[type=tel]").forEach(el => d[el.id] = el.value);
-    d.__veiculo = checked("veiculo")[0] || "";
-    localStorage.setItem(STORE_KEY, JSON.stringify(d));
-  }catch(e){}
-}
-function carregar(){
-  try{
-    const d = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-    Object.keys(d).forEach(k => { if (k !== "__veiculo" && $(k) && $(k).tagName === "INPUT") $(k).value = d[k]; });
-    document.querySelectorAll('input[name="veiculo"]').forEach(r => r.checked = r.value === d.__veiculo);
-  }catch(e){}
-}
-
-function atualizar(){ $("preview").textContent = montarMensagem(); salvar(); }
-document.addEventListener("input", e => { e.target.classList && e.target.classList.remove("invalid"); atualizar(); });
-document.addEventListener("change", atualizar);
 
 // ===== Fotos =====
 let fotos = [];
@@ -319,16 +408,19 @@ $("btnEnviar").addEventListener("click", async () => {
 $("btnCopiar").addEventListener("click", async () => toast(await copiarTexto(montarMensagem()) ? "Texto copiado!" : "Não foi possível copiar"));
 
 $("btnLimpar").addEventListener("click", () => {
-  if (!confirm("Limpar os dados da equipe?")) return;
-  const fone = $("fone").value;
-  $("f").reset(); $("fone").value = fone;
-  marcarTurno(turnoPelaHora());
-  fotos.forEach(f => URL.revokeObjectURL(f.url)); fotos = []; renderFotos();
-  atualizar(); window.scrollTo({top:0, behavior:"smooth"});
+  if (!confirm("Limpar a apresentação? Os telefones lembrados continuam.")) return;
+  const telefones = f.telefones, fone = f.fone || "";
+  f = { dupla: true, checklistsEm: "", telefones, fone };
+  Object.keys(CHECKLISTS).forEach(c => f[c] = false);
+  TEXTOS.forEach(k => { if ($(k)) $(k).value = k === "fone" ? fone : ""; });
+  document.querySelectorAll(".invalid").forEach(el => el.classList.remove("invalid"));
+  fotos.forEach(x => URL.revokeObjectURL(x.url)); fotos = []; renderFotos();
+  setDupla(true); desenharChecklists(); atualizar(); window.scrollTo({top:0, behavior:"smooth"});
 });
 
 carregar();
-marcarTurno(turnoPelaHora());
+setDupla(f.dupla !== false);
+desenharChecklists();
 atualizar();
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
