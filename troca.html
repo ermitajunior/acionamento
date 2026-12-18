@@ -162,7 +162,8 @@
     <label class="field">Potência do instalado</label>
     <div class="lista">
       <label><input type="radio" name="i_potencia" value="90047 - TRAFO - 7.9 KV 5 KVA">90047 - TRAFO - 7.9 KV 5 KVA</label>
-      <label><input type="radio" name="i_potencia" value="90044 - TRAFO - 7.9 KV 10 KVA">90044 - TRAFO - 7.9 KV 10 KVA</label>
+      <label><input type="radio" name="i_potencia" value="91027 - TRAFO - 7.9 KV 10 KVA CINZA">91027 - TRAFO - 7.9 KV 10 KVA CINZA</label>
+      <label><input type="radio" name="i_potencia" value="91616 - TRAFO - 7.9 KV 10 KVA VERDE">91616 - TRAFO - 7.9 KV 10 KVA VERDE</label>
       <label><input type="radio" name="i_potencia" value="90045 - TRAFO - 7.9 KV 15 KVA">90045 - TRAFO - 7.9 KV 15 KVA</label>
       <label><input type="radio" name="i_potencia" value="08850 - TRAFO - 19.9 KV 5 KVA">08850 - TRAFO - 19.9 KV 5 KVA</label>
       <label><input type="radio" name="i_potencia" value="90064 - TRAFO - 19.9 KV 10 KVA">90064 - TRAFO - 19.9 KV 10 KVA</label>
@@ -189,11 +190,12 @@
     <label class="field">Potência do retirado</label>
     <div class="lista">
       <label><input type="radio" name="r_potencia" value="90047 - TRAFO - 7.9 KV 5 KVA">90047 - TRAFO - 7.9 KV 5 KVA</label>
-      <label><input type="radio" name="r_potencia" value="90044 - TRAFO - 7.9 KV 10 KVA">90044 - TRAFO - 7.9 KV 10 KVA</label>
+      <label><input type="radio" name="r_potencia" value="91027 - TRAFO - 7.9 KV 10 KVA CINZA">91027 - TRAFO - 7.9 KV 10 KVA CINZA</label>
+      <label><input type="radio" name="r_potencia" value="91616 - TRAFO - 7.9 KV 10 KVA VERDE">91616 - TRAFO - 7.9 KV 10 KVA VERDE</label>
       <label><input type="radio" name="r_potencia" value="90045 - TRAFO - 7.9 KV 15 KVA">90045 - TRAFO - 7.9 KV 15 KVA</label>
       <label><input type="radio" name="r_potencia" value="08850 - TRAFO - 19.9 KV 5 KVA">08850 - TRAFO - 19.9 KV 5 KVA</label>
       <label><input type="radio" name="r_potencia" value="90064 - TRAFO - 19.9 KV 10 KVA">90064 - TRAFO - 19.9 KV 10 KVA</label>
-      <label><input type="radio" name="r_potencia" value="TRAFO - 7.9 KV 3 KVA">TRAFO - 7.9 KV 3 KVA</label>
+      <label><input type="radio" name="r_potencia" value="8390 - TRAFO - 7.9 KV 3 KVA">8390 - TRAFO - 7.9 KV 3 KVA</label>
       <label><input type="radio" name="r_potencia" value="TRAFO - 19.9 KV 3 KVA">TRAFO - 19.9 KV 3 KVA</label>
     </div>
   </section>
@@ -409,8 +411,11 @@ document.addEventListener("change", e => { if (e.target.type === "radio") atuali
 $("btnAgora").addEventListener("click", () => { agora(); atualizar(); });
 
 // ===== Formulário "Controle de Saída de Transformadores Monofásicos" (A4) =====
-const POTENCIAS = ["90047 - TRAFO - 7.9 KV 5 KVA","90044 - TRAFO - 7.9 KV 10 KVA","90045 - TRAFO - 7.9 KV 15 KVA","08850 - TRAFO - 19.9 KV 5 KVA","90064 - TRAFO - 19.9 KV 10 KVA"];
-const EXTRAS = ["TRAFO - 7.9 KV 3 KVA","TRAFO - 19.9 KV 3 KVA"];
+const POTENCIAS = {
+  i: ["90047 - TRAFO - 7.9 KV 5 KVA","91027 - TRAFO - 7.9 KV 10 KVA CINZA","91616 - TRAFO - 7.9 KV 10 KVA VERDE","90045 - TRAFO - 7.9 KV 15 KVA","08850 - TRAFO - 19.9 KV 5 KVA","90064 - TRAFO - 19.9 KV 10 KVA"],
+  r: ["90047 - TRAFO - 7.9 KV 5 KVA","91027 - TRAFO - 7.9 KV 10 KVA CINZA","91616 - TRAFO - 7.9 KV 10 KVA VERDE","90045 - TRAFO - 7.9 KV 15 KVA","08850 - TRAFO - 19.9 KV 5 KVA","90064 - TRAFO - 19.9 KV 10 KVA"]
+};
+const EXTRAS = ["8390 - TRAFO - 7.9 KV 3 KVA","TRAFO - 19.9 KV 3 KVA"];
 
 function desenharFormulario(d){
   const W = 1654, H = 2339, S = W / 210;           // A4 a 200 dpi; medidas em mm
@@ -469,11 +474,11 @@ function desenharFormulario(d){
     campo("FABRICANTE:", d[p+"_fabricante"], bx + 4, 173, bx + 86);
     campo("IMPEDÂNCIA:", d[p+"_impedancia"], bx + 4, 181, bx + 86);
     // Potência
-    caixa(bx, 189, 90, 46);
+    caixa(bx, 189, 90, 52);
     txt(p === "i" ? "POTÊNCIA DO INSTALADO" : "POTÊNCIA DO RETIRADO", bx + 45, 198, 3.2, true, PRETO, "center");
-    POTENCIAS.forEach((o, k) => { const px = marca("", d[p+"_potencia"] === o, bx + 5, 206 + k * 6.6, 2.7, true); txt(o, px + 1.5, 206 + k * 6.6, 2.7, true); });
+    POTENCIAS[p].forEach((o, k) => { const px = marca("", d[p+"_potencia"] === o, bx + 5, 205.5 + k * 6.3, 2.6, true); const [s, t] = (() => { let t = 2.6; while (t > 2 && larg(o, t, true) > 84 - (px - bx)) t -= 0.05; return [o, t]; })(); txt(s, px + 1.5, 205.5 + k * 6.3, t, true); });
   });
-  let ex = 112; EXTRAS.forEach(o => { ex = marca("", d.r_potencia === o, ex, 242, 2.2); txt(o, ex + 1, 242, 2.2); ex += larg(o, 2.2) + 5; });
+  let ex = 110; EXTRAS.forEach(o => { ex = marca("", d.r_potencia === o, ex, 248, 2.2); txt(o, ex + 1, 248, 2.2); ex += larg(o, 2.2) + 4; });
 
   // Assinaturas
   traco(14, 262, 102); if (d.eletricista) valor(d.eletricista, 14, 102, 262, 3.6); txt("ELETRICISTA", 58, 267, 2.8, false, PRETO, "center");
