@@ -139,6 +139,12 @@
         <input type="text" id="frota" placeholder="XXX/XXXX">
       </div>
     </div>
+
+    <label class="field">📡 Starlink</label>
+    <div class="chips" id="starlink">
+      <label><input type="radio" name="starlink" value="COM STARLINK">COM STARLINK</label>
+      <label><input type="radio" name="starlink" value="SEM STARLINK">SEM STARLINK</label>
+    </div>
   </section>
 
   <section class="card">
@@ -306,7 +312,7 @@ function montarMensagem(){
   const blocos = [
     [...linha("⌚ Horário", [hora(f.horaInicio), hora(f.horaFim)].filter(Boolean).join(" às ")),
      ...linha("⚡ Equipe", f.equipe), ...linha("🤖 PDA", f.pda), ...linha("📱 Telefone", f.telefonePda), ...linha("📷 BODYCAM", f.bodycam)],
-    [...linha("📍 Localidade", f.localidade), ...linha("Tipo Veículo", f.veiculo), ...linha("FROTA", f.frota)],
+    [...linha("📍 Localidade", f.localidade), ...linha("Tipo Veículo", f.veiculo), ...linha("FROTA", f.frota), ...linha("📡 Starlink", f.starlink)],
     eletricista(1, f.nome1, f.telefone1),
     f.dupla ? eletricista(2, f.nome2, f.telefone2) : [],
     Object.keys(CHECKLISTS).flatMap(c => f[c] ? [`📝 ${CHECKLISTS[c]}: FEITO`] : []),
@@ -340,6 +346,10 @@ TEXTOS.forEach(k => {
   });
   tel.addEventListener("change", () => { lembrarTelefone(nome.value, tel.value); atualizar(); });
 });
+
+// Starlink
+function marcarStarlink(){ document.querySelectorAll('input[name="starlink"]').forEach(r => r.checked = r.value === f.starlink); }
+document.querySelectorAll('input[name="starlink"]').forEach(r => r.addEventListener("change", () => { f.starlink = r.value; atualizar(); }));
 
 // Solo / Dupla
 function setDupla(d){
@@ -473,11 +483,12 @@ $("btnLimpar").addEventListener("click", () => {
   TEXTOS.forEach(k => { if ($(k)) $(k).value = k === "fone" ? fone : ""; });
   document.querySelectorAll(".invalid").forEach(el => el.classList.remove("invalid"));
   fotos.forEach(x => URL.revokeObjectURL(x.url)); fotos = []; renderFotos();
-  setDupla(true); desenharChecklists(); atualizar(); window.scrollTo({top:0, behavior:"smooth"});
+  setDupla(true); marcarStarlink(); desenharChecklists(); atualizar(); window.scrollTo({top:0, behavior:"smooth"});
 });
 
 carregar();
 setDupla(f.dupla !== false);
+marcarStarlink();
 desenharChecklists();
 sortearSeguranca();
 $("btnOutraSeg").addEventListener("click", () => { sortearSeguranca(); atualizar(); });
