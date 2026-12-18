@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Trafo</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5cad">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#fff; --ink:#1d2433; --muted:#5b6475; --line:#d9dee7;
+    --accent:#0b5cad; --wa:#1fa855; --wa-dark:#178a45; --err:#c62828; --chip:#eef3fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+  header{background:var(--accent);color:#fff;padding:18px 16px;text-align:center;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:1.2rem;letter-spacing:.5px;padding:0 34px}
+  main{max-width:720px;margin:0 auto;padding:14px 12px 120px}
+  .card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card h2{margin:0 0 12px;font-size:1rem;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
+  label.field{display:block;font-weight:600;margin:14px 0 6px}
+  label.field:first-of-type{margin-top:0}
+  .req{color:var(--err)}
+  input[type=text],input[type=tel],input[type=datetime-local],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:80px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+  .invalid{border-color:var(--err)!important;background:#fff5f5!important}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);padding:9px 12px;border-radius:999px;cursor:pointer;user-select:none;font-weight:500}
+  .chips input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+  .chips label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+  .q{padding:12px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:none;padding-top:0}
+  .q p{margin:0 0 8px;font-weight:600}
+  .q .chips label:has(input[value="Sim"]:checked){background:#2e7d32;border-color:#2e7d32}
+  .q .chips label:has(input[value="Não"]:checked){background:#c62828;border-color:#c62828}
+  .q .chips label:has(input[value="N/A"]:checked){background:#6b7280;border-color:#6b7280}
+  .hint{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .other{margin-top:8px;display:none}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;justify-content:center;z-index:5}
+  .bar .inner{max-width:720px;width:100%;display:flex;gap:8px}
+  button{font:inherit;font-weight:700;border:none;border-radius:10px;padding:14px 12px;cursor:pointer}
+  .btn-wa{flex:2;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-wa:active{background:var(--wa-dark)}
+  .btn-sec{flex:1;background:#e7ebf1;color:var(--ink)}
+  .btn-sec.danger{color:var(--err)}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  .foto-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-foto{flex:1;min-width:140px;text-align:center;background:var(--chip);border:1px dashed var(--accent);color:var(--accent);font-weight:700;padding:14px 10px;border-radius:10px;cursor:pointer}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:12px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#ddd}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:28px}
+  details{margin-top:4px}
+  summary{cursor:pointer;color:var(--accent);font-weight:600}
+  pre{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.85rem;margin:10px 0 0}
+
+  header{position:sticky}
+  .voltar{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#fff;text-decoration:none;font-size:1.6rem;line-height:1;padding:6px 12px;border-radius:8px}
+  .voltar:active{background:rgba(255,255,255,.2)}
+
+  .auto{font-size:.75rem;font-weight:600;background:#e3f1e5;color:#2e7d32;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .agora{margin-top:8px;background:var(--chip);border:1px solid var(--line);color:var(--accent);padding:8px 14px;border-radius:8px;font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .grid2 label.field{margin-top:10px}
+  .med{position:relative}
+  .med input{padding-right:34px}
+  .med span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+  .grid2 > div > label.field{margin-top:10px}
+  .leg{font-size:.8rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:18px 0 0}
+  .btn-calc{width:100%;margin-top:18px;background:var(--accent);color:#fff;font-size:1.05rem;padding:15px}
+  .kpi{background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+  .kpi .v{font-size:1.35rem;font-weight:800;line-height:1.2;word-break:break-word}
+  .kpi .l{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:4px}
+  .selo{display:inline-block;padding:2px 10px;border-radius:8px;color:#fff}
+  .ok{background:#2e7d32}.atencao{background:#e08a00}.erro{background:#c62828}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  dl.linhas{margin:12px 0 0;font-size:.92rem}
+  dl.linhas div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--line)}
+  dl.linhas dt{color:var(--muted);font-size:.82rem}
+  dl.linhas dd{margin:0;font-weight:700;text-align:right}
+  .caixa{background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;font-weight:700;font-size:.92rem}
+  .caixa .t{font-size:.75rem;font-weight:800;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+  .caixa p{margin:2px 0}
+  .alerta{background:#fdecea;color:#8e1c1c;border-radius:10px;padding:10px 12px;font-weight:600;margin-bottom:12px}
+  .nada{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+  .sep{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+  pre.cons{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.9rem;margin:0;font-family:inherit}
+</style>
+</head>
+<body>
+<header><a class="voltar" href="index.html" aria-label="Voltar ao menu">‹</a><h1>🔋 DIAGNÓSTICO TRAFO</h1></header>
+
+<main>
+<form id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="card">
+    <h2>📋 Dados do serviço</h2>
+    <label class="field" for="ocorrencia">Número da Ocorrência</label>
+    <input type="text" id="ocorrencia" inputmode="numeric">
+    <label class="field" for="equipe">Equipe</label>
+    <input type="text" id="equipe">
+    <label class="field" for="endereco">Endereço/UTM</label>
+    <textarea id="endereco" rows="2"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>⚡ Diagnóstico de Transformador</h2>
+    <label class="field" for="classe">Nível de tensão</label>
+    <select id="classe"></select>
+    <label class="field" for="kva">Transformador</label>
+    <select id="kva"></select>
+    <div id="campos"></div>
+    <button type="button" class="btn-calc" id="btnCalcular">⚡ Calcular diagnóstico</button>
+  </section>
+
+  <div id="resultado"></div>
+
+  <section class="card">
+    <h2>Fotos</h2>
+    <div class="foto-btns">
+      <label class="btn-foto">📷 Tirar foto
+        <input type="file" id="fotoCamera" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="btn-foto">🖼️ Anexar da galeria
+        <input type="file" id="fotoGaleria" accept="image/*" multiple hidden>
+      </label>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="hint" id="fotoInfo">Nenhuma foto anexada.</div>
+  </section>
+
+  <section class="card">
+    <h2>Envio</h2>
+    <label class="field" for="fone">Número do WhatsApp de destino (opcional)</label>
+    <input type="tel" id="fone" inputmode="numeric" placeholder="Ex.: 5592999999999">
+    <div class="hint">Com DDI 55 + DDD + número. Deixe vazio para escolher o contato ou grupo no WhatsApp. O número fica salvo neste aparelho.</div>
+  </section>
+
+</form>
+</main>
+
+<div class="bar"><div class="inner">
+  <button type="button" class="btn-sec danger" id="btnLimpar">Limpar</button>
+  <button type="button" class="btn-sec" id="btnCopiar">Copiar</button>
+  <button type="button" class="btn-wa" id="btnEnviar">Enviar WhatsApp</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Cálculo do diagnóstico de transformador (sem tela) =====
+// Carregamento: maior corrente de fase ÷ corrente nominal. Tensão: média e faixas do PRODIST Módulo 8; cada TAP ≈ 4,37%.
+// Corrente nominal: monofásico I = kVA·1000/V fase-fase; trifásico I = kVA·1000/(√3·V de linha).
+const MONO_KVAS = [5, 10, 15, 25, 30];
+const TRI_KVAS = [30, 45, 75, 112.5, 150];
+const CLASSES = {
+  "115/230": { sistema: "MONO", vFase: 115, vLinha: 230, kvas: MONO_KVAS, adequada: [106, 121], precaria: [100, 122], adequadaFF: [212, 242], precariaFF: [200, 244] },
+  "127/220": { sistema: "TRI", vFase: 127, vLinha: 220, kvas: TRI_KVAS, adequada: [117, 133], precaria: [110, 135], adequadaFF: [202, 231], precariaFF: [191, 233] },
+  "220/380": { sistema: "TRI", vFase: 220, vLinha: 380, kvas: TRI_KVAS, adequada: [202, 231], precaria: [191, 233], adequadaFF: [350, 399], precariaFF: [331, 403] },
+};
+const ORDEM_CLASSES = ["115/230", "127/220", "220/380"];
+const FASES = { MONO: ["A", "B"], TRI: ["A", "B", "C"] };
+const PARES = { MONO: ["AB"], TRI: ["AB", "BC", "CA"] };
+const FATOR_TAP = 1.0437;
+
+const rotuloClasse = c => `${CLASSES[c].sistema === "TRI" ? "Trifásico" : "Monofásico"} ${c} V`;
+const fasesDe = c => FASES[CLASSES[c].sistema];
+const paresDe = c => PARES[CLASSES[c].sistema];
+const arred1 = n => Math.round(n * 10) / 10;
+
+function correnteNominal(classe, kva){
+  const c = CLASSES[classe];
+  return arred1((kva * 1000) / (c.sistema === "TRI" ? Math.sqrt(3) * c.vLinha : c.vLinha));
+}
+
+function classificarNaFaixa(v, adequada, precaria){
+  if (v < precaria[0] || v > precaria[1]) return "CRÍTICA";
+  if (v < adequada[0] || v > adequada[1]) return "PRECÁRIA";
+  return "ADEQUADA";
+}
+
+const lidas = (chaves, leituras) => chaves.flatMap(chave => leituras[chave] === null || leituras[chave] === undefined ? [] : [{ chave, valor: leituras[chave] }]);
+
+function calcCarregamento(m){
+  const leituras = lidas(fasesDe(m.classe), m.correntes);
+  const valores = leituras.map(l => l.valor);
+  const maior = Math.max(...valores);
+  if (!(maior > 0)) return null;
+  const menor = Math.min(...valores);
+  const nominal = correnteNominal(m.classe, m.kva);
+  const percentual = (maior / nominal) * 100;
+  const sobrecarga = percentual > 100;
+  const sugerido = CLASSES[m.classe].kvas.map(kva => ({ kva, nominal: correnteNominal(m.classe, kva) })).find(t => t.nominal > maior);
+  return {
+    nominal, maior, percentual, neutro: m.neutro, sobrecarga,
+    maisCarregadas: leituras.filter(l => l.valor === maior).map(l => l.chave),
+    menosCarregadas: leituras.filter(l => l.valor === menor).map(l => l.chave),
+    equilibradas: leituras.length > 1 && maior === menor,
+    repotencializar: sobrecarga ? (sugerido || null) : null,
+  };
+}
+
+function ajusteTensao(leituras, adequada, precaria){
+  const validas = leituras.filter(l => l.valor > 0);
+  if (!validas.length) return null;
+  const media = validas.reduce((s, l) => s + l.valor, 0) / validas.length;
+  const [min, max] = adequada;
+  let taps = 0;
+  if (media < min) taps = Math.ceil(Math.log(min / media) / Math.log(FATOR_TAP));
+  else if (media > max) taps = -Math.ceil(Math.log(media / max) / Math.log(FATOR_TAP));
+  const sentido = Math.sign(taps);
+  const simulacao = sentido === 0 ? [] : [1, 2, 3].map(n => ({ taps: n * sentido, tensao: media * FATOR_TAP ** (n * sentido) }));
+  return { media, fases: validas.map(l => l.chave), classificacao: classificarNaFaixa(media, adequada, precaria), adequada, taps, simulacao };
+}
+
+function diagnosticar(m){
+  const c = CLASSES[m.classe];
+  return {
+    carregamento: calcCarregamento(m),
+    tensao: ajusteTensao(lidas(fasesDe(m.classe), m.tensoes), c.adequada, c.precaria),
+    tensaoFF: ajusteTensao(lidas(paresDe(m.classe), m.tensoesFF), c.adequadaFF, c.precariaFF),
+  };
+}
+
+const num = (n, casas = 1) => n.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas, useGrouping: false });
+const kvaTexto = kva => `${kva.toLocaleString("pt-BR", { maximumFractionDigits: 1, useGrouping: false })} kVA`;
+const fasesTexto = fs => fs.map(f => `FASE ${f}`).join(" / ");
+
+function redistribuicaoTexto(c){
+  if (!c.equilibradas && c.maisCarregadas[0] === c.menosCarregadas[0]) return "Medir as outras fases";
+  return c.equilibradas ? "Fases equilibradas" : `${fasesTexto(c.maisCarregadas)} -> ${fasesTexto(c.menosCarregadas)}`;
+}
+function repotencializacaoLinhas(m, c){
+  if (!c.sobrecarga) return ["Transformador adequado."];
+  if (!c.repotencializar) return ["Corrente acima do maior transformador cadastrado."];
+  return [`Transformador Atual: ${kvaTexto(m.kva)}`, `Transformador Recomendado: ${kvaTexto(c.repotencializar.kva)}`, `Corrente Nominal: ${num(c.repotencializar.nominal)} A`];
+}
+function recomendacaoTexto(t){
+  if (t.taps > 0) return `ELEVAR ${t.taps} TAP(s)`;
+  if (t.taps < 0) return `REDUZIR ${-t.taps} TAP(s)`;
+  return "Sem ajuste";
+}
+const simulacaoLinhas = t => t.simulacao.map(s => `${s.taps > 0 ? "+" : ""}${s.taps} TAP = ${num(s.tensao)} V`);
+
+function textoDiagnostico(m, d){
+  const linhas = ["DIAGNÓSTICO", `Classe: ${rotuloClasse(m.classe)}`, `Transformador: ${kvaTexto(m.kva)}`];
+  if (d.carregamento) linhas.push(`Carregamento: ${num(d.carregamento.percentual)}%`, `Redistribuição: ${redistribuicaoTexto(d.carregamento)}`, "", "REPOTENCIALIZAÇÃO", ...repotencializacaoLinhas(m, d.carregamento));
+  else linhas.push("Carregamento: correntes não informadas");
+  linhas.push("");
+  if (d.tensao) linhas.push(`Tensão Média: ${num(d.tensao.media)} V`, `Classificação: ${d.tensao.classificacao}`, `Recomendação: ${recomendacaoTexto(d.tensao)}`);
+  else linhas.push("Tensão: não informada");
+  if (d.tensaoFF) linhas.push("", `Tensão Média Fase-Fase: ${num(d.tensaoFF.media)} V`, `Classificação Fase-Fase: ${d.tensaoFF.classificacao}`, `Recomendação Fase-Fase: ${recomendacaoTexto(d.tensaoFF)}`);
+  return linhas.join("\n");
+}
+
+// "12,5", "12.5", "1.050,5" → número; vazio → null; o que não é número → NaN
+function lerNumero(texto){
+  let t = String(texto || "").trim();
+  if (!t) return null;
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+}
+
+// ===== Tela =====
+const STORE_KEY = "trafo_v1";
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+const vazio = classe => ({ ocorrencia: "", equipe: "", endereco: "", classe, kva: CLASSES[classe].kvas[0], correntes: { A: "", B: "", C: "" }, neutro: "", tensoes: { A: "", B: "", C: "" }, tensoesFF: { AB: "", BC: "", CA: "" }, fone: "" });
+let d = vazio("127/220");
+let calculado = false;
+
+// Campos de medida da classe escolhida
+function camposDe(classe){
+  const c = CLASSES[classe];
+  return [
+    ...fasesDe(classe).map(f => ({ id: "i" + f, rotulo: `Fase ${f} (A)`, grupo: "corrente", exemplo: "", ler: x => x.correntes[f], gravar: (x, v) => x.correntes[f] = v })),
+    { id: "iN", rotulo: "Neutro (A)", grupo: "corrente", exemplo: "", ler: x => x.neutro, gravar: (x, v) => x.neutro = v },
+    ...fasesDe(classe).map(f => ({ id: "v" + f + "N", rotulo: `Tensão ${f}N (V)`, grupo: "tensao", exemplo: String(c.vFase), ler: x => x.tensoes[f], gravar: (x, v) => x.tensoes[f] = v })),
+    ...paresDe(classe).map(p => ({ id: "v" + p, rotulo: `Tensão ${p} (V)`, grupo: "tensaoFF", exemplo: String(c.vLinha), ler: x => x.tensoesFF[p], gravar: (x, v) => x.tensoesFF[p] = v })),
+  ];
+}
+const semLeitura = x => camposDe(x.classe).every(c => !String(c.ler(x)).trim());
+const invalidos = x => camposDe(x.classe).filter(c => Number.isNaN(lerNumero(c.ler(x))));
+const temMedida = x => camposDe(x.classe).some(c => c.id !== "iN" && (lerNumero(c.ler(x)) || 0) > 0);
+function medicao(x){
+  const n = t => { const v = lerNumero(t); return v === null || Number.isNaN(v) ? null : v; };
+  return { classe: x.classe, kva: x.kva,
+    correntes: { A: n(x.correntes.A), B: n(x.correntes.B), C: n(x.correntes.C) }, neutro: n(x.neutro),
+    tensoes: { A: n(x.tensoes.A), B: n(x.tensoes.B), C: n(x.tensoes.C) },
+    tensoesFF: { AB: n(x.tensoesFF.AB), BC: n(x.tensoesFF.BC), CA: n(x.tensoesFF.CA) } };
+}
+function trocarClasse(x, classe){
+  const nova = Object.assign(vazio(classe), { ocorrencia: x.ocorrencia, equipe: x.equipe, endereco: x.endereco, fone: x.fone });
+  camposDe(classe).forEach(c => c.gravar(nova, c.ler(x)));
+  if (CLASSES[classe].kvas.includes(x.kva)) nova.kva = x.kva;
+  return nova;
+}
+function textoCompleto(x){
+  const cab = [["Número da Ocorrência", x.ocorrencia], ["Equipe", x.equipe], ["Endereço/UTM", x.endereco]].flatMap(([r, v]) => (v || "").trim() ? [`${r}: ${v.trim()}`] : []);
+  const m = medicao(x);
+  return [...(cab.length ? [...cab, ""] : []), textoDiagnostico(m, diagnosticar(m))].join("\n");
+}
+const montarMensagem = () => textoCompleto(d);
+
+function salvar(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
+function carregar(){
+  try{
+    const g = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (g && CLASSES[g.classe]) d = Object.assign(vazio(g.classe), g, { correntes: Object.assign(vazio(g.classe).correntes, g.correntes), tensoes: Object.assign(vazio(g.classe).tensoes, g.tensoes), tensoesFF: Object.assign(vazio(g.classe).tensoesFF, g.tensoesFF) });
+  }catch(e){}
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function desenharSelects(){
+  $("classe").innerHTML = ORDEM_CLASSES.map(c => `<option value="${c}"${c === d.classe ? " selected" : ""}>${rotuloClasse(c)}</option>`).join("");
+  $("kva").innerHTML = CLASSES[d.classe].kvas.map(k => `<option value="${k}"${k === d.kva ? " selected" : ""}>${kvaTexto(k)}</option>`).join("");
+}
+function desenharCampos(){
+  const lista = camposDe(d.classe);
+  const grupo = (g, titulo) => `<p class="leg">${titulo}</p><div class="grid2">` + lista.filter(c => c.grupo === g).map(c =>
+    `<div><label class="field" for="${c.id}">${c.rotulo}</label><input type="text" id="${c.id}" inputmode="decimal" autocomplete="off" value="${esc(c.ler(d))}" placeholder="${c.exemplo ? "Nominal " + c.exemplo + " V" : ""}"></div>`).join("") + `</div>`;
+  $("campos").innerHTML = grupo("corrente", "Correntes") + grupo("tensao", "Tensões fase-neutro") + grupo("tensaoFF", "Tensões fase-fase (opcional)");
+  lista.forEach(c => $(c.id).addEventListener("input", e => { c.gravar(d, e.target.value); e.target.classList.remove("invalid"); mudou(); }));
+}
+
+const SITUACAO = { "ADEQUADA": "ok", "PRECÁRIA": "atencao", "CRÍTICA": "erro" };
+const kpi = (valor, legenda, situacao) => `<div class="kpi"><div class="v">${situacao ? `<span class="selo ${situacao}">${esc(valor)}</span>` : esc(valor)}</div><div class="l">${esc(legenda)}</div></div>`;
+const linhas = pares => `<dl class="linhas">${pares.map(([r, v]) => `<div><dt>${esc(r)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+
+function blocoCarregamento(m, c){
+  return kpi(`${num(c.percentual)}%`, "Carregamento (maior fase ÷ nominal)", c.sobrecarga ? "erro" : "ok")
+    + `<div class="kpis">${kpi(fasesTexto(c.maisCarregadas), "Mais carregada")}${kpi(fasesTexto(c.menosCarregadas), "Menos carregada")}</div>`
+    + linhas([["Corrente nominal", `${num(c.nominal)} A`], ["Corrente crítica", `${num(c.maior)} A`], ["Neutro", c.neutro === null ? "—" : `${num(c.neutro)} A`], ["Redistribuição", redistribuicaoTexto(c)]])
+    + `<div class="caixa"><div class="t">REPOTENCIALIZAÇÃO</div>${repotencializacaoLinhas(m, c).map(l => `<p>${esc(l)}</p>`).join("")}</div>`;
+}
+function blocoTensao(t, tipo){
+  const quais = t.fases.length === 1 ? `só ${tipo === "fase-neutro" ? "a fase " : ""}${t.fases[0]}` : t.fases.join(", ");
+  return `<div class="kpis">${kpi(t.classificacao, `Classificação ${tipo} (PRODIST)`, SITUACAO[t.classificacao])}${kpi(`${num(t.media)} V`, `Tensão média ${tipo} (${quais})`)}</div>`
+    + linhas([["Faixa adequada", `${t.adequada.join(" a ")} V`], ["Recomendação", recomendacaoTexto(t)]])
+    + (t.simulacao.length ? `<div class="caixa">${simulacaoLinhas(t).map(l => `<p>${esc(l)}</p>`).join("")}</div>` : `<p class="nada">Tensão dentro da faixa adequada.</p>`);
+}
+
+function desenharResultado(){
+  const box = $("resultado");
+  if (!calculado || semLeitura(d)){ box.innerHTML = ""; return; }
+  const m = medicao(d), r = diagnosticar(m), ruins = invalidos(d);
+  box.innerHTML =
+    `<section class="card"><h2>📊 Seção 1 - Carregamento</h2>`
+    + (ruins.length ? `<div class="alerta">Valor que não é número em: ${esc(ruins.map(c => c.rotulo).join(", "))}. Ele ficou de fora do cálculo.</div>` : "")
+    + (r.carregamento ? blocoCarregamento(m, r.carregamento) : `<p class="nada">Informe a corrente de pelo menos uma fase.</p>`) + `</section>`
+    + `<section class="card"><h2>🎚️ Seção 2 - Ajuste de TAP</h2>`
+    + (r.tensao ? blocoTensao(r.tensao, "fase-neutro") : `<p class="nada">Informe as tensões fase-neutro.</p>`)
+    + (r.tensaoFF ? `<div class="sep">${blocoTensao(r.tensaoFF, "fase-fase")}</div>` : "") + `</section>`
+    + `<section class="card"><h2>⚡ Diagnóstico consolidado</h2><pre class="cons">${esc(textoCompleto(d))}</pre></section>`;
+}
+
+function mudou(){ salvar(); desenharResultado(); }
+
+function toast(t){
+  const el = $("toast"); el.textContent = t; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function validar(){
+  const ruins = invalidos(d);
+  const marcar = ruins.length ? ruins : temMedida(d) ? [] : camposDe(d.classe).slice(0, 1);
+  marcar.forEach(c => $(c.id).classList.add("invalid"));
+  if (!marcar.length) return true;
+  $(marcar[0].id).scrollIntoView({ behavior: "smooth", block: "center" });
+  toast(ruins.length ? `Digite só o número em: ${ruins.map(c => c.rotulo).join(", ")}.` : "Informe pelo menos uma corrente de fase ou tensão.");
+  return false;
+}
+function calcular(){ if (!validar()) return false; calculado = true; desenharResultado(); return true; }
+
+["ocorrencia", "equipe", "endereco", "fone"].forEach(k => $(k).addEventListener("input", () => { d[k] = $(k).value; mudou(); }));
+$("classe").addEventListener("change", () => { d = trocarClasse(d, $("classe").value); desenharSelects(); desenharCampos(); mudou(); });
+$("kva").addEventListener("change", () => { d.kva = Number($("kva").value); mudou(); });
+$("btnCalcular").addEventListener("click", () => { if (calcular()) $("resultado").scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+// ===== Fotos =====
+let fotos = [];
+function reduzirImagem(file, max = 1600, q = 0.8){
+  return new Promise(resolve => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > max){ const r = max / Math.max(w, h); w = Math.round(w*r); h = Math.round(h*r); }
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      c.toBlob(b => resolve(b ? new File([b], (file.name || "foto").replace(/\.[^.]+$/, "") + ".jpg", {type:"image/jpeg"}) : file), "image/jpeg", q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+async function adicionarFotos(lista){
+  for (const f of lista){ if (!f.type.startsWith("image/")) continue; const r = await reduzirImagem(f); fotos.push({file:r, url:URL.createObjectURL(r)}); }
+  renderFotos();
+}
+function renderFotos(){
+  const t = $("thumbs"); t.innerHTML = "";
+  fotos.forEach((f, i) => {
+    const d = document.createElement("div"); d.className = "thumb";
+    d.innerHTML = `<img src="${f.url}" alt="Foto ${i+1}"><button type="button" aria-label="Remover foto">✕</button>`;
+    d.querySelector("button").onclick = () => { URL.revokeObjectURL(f.url); fotos.splice(i, 1); renderFotos(); };
+    t.appendChild(d);
+  });
+  $("fotoInfo").textContent = fotos.length ? `${fotos.length} foto(s) anexada(s).` : "Nenhuma foto anexada.";
+}
+["fotoCamera","fotoGaleria"].forEach(id => $(id).addEventListener("change", e => { adicionarFotos([...e.target.files]); e.target.value = ""; }));
+
+// App 1.3+: "" = ok, texto = motivo do erro. Apps antigos: true/false.
+function checarFoto(r){
+  if (r === false) throw new Error("falha ao gravar a foto");
+  if (typeof r === "string" && r) throw new Error(r);
+}
+
+function blobParaBase64(blob){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
+}
+async function copiarTexto(t){
+  if (window.AndroidApp){ try{ if (AndroidApp.copiar(t)) return true; }catch(e){} }
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+    let ok = false; try{ ok = document.execCommand("copy"); }catch(_){} ta.remove(); return ok;
+  }
+}
+
+$("btnEnviar").addEventListener("click", async () => {
+  if (!validar()) return;
+  calculado = true; desenharResultado();
+  const msg = montarMensagem();
+  const fone = val("fone").replace(/\D/g, "");
+  const link = fone ? `https://wa.me/${fone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+  if (window.AndroidApp){
+    if (fotos.length){
+      toast("Preparando fotos…");
+      try{ AndroidApp.limpar(); for (const f of fotos) checarFoto(AndroidApp.addFoto(await blobParaBase64(f.file))); }
+      catch(e){ toast("Erro ao preparar as fotos: " + (e.message || e)); return; }
+      await copiarTexto(msg);
+      AndroidApp.enviar(msg, fone);
+      toast("Texto também copiado: se não aparecer, é só colar.");
+    } else AndroidApp.abrir(link);
+    return;
+  }
+  if (fotos.length){
+    const files = fotos.map(f => f.file);
+    if (navigator.canShare && navigator.canShare({files})){
+      await copiarTexto(msg);
+      try{ await navigator.share({files, text: msg}); toast("Escolha o WhatsApp. O texto também foi copiado."); }
+      catch(e){ if (e.name !== "AbortError") toast("Não foi possível compartilhar as fotos."); }
+      return;
+    }
+    toast("Este navegador não envia fotos direto. Anexe as fotos no WhatsApp.");
+  }
+  window.open(link, "_blank");
+});
+
+$("btnCopiar").addEventListener("click", async () => toast(await copiarTexto(montarMensagem()) ? "Texto copiado!" : "Não foi possível copiar"));
+
+$("btnLimpar").addEventListener("click", () => {
+  if (!confirm("Limpar o diagnóstico e as fotos?")) return;
+  const classe = d.classe, fone = d.fone;
+  d = vazio(classe); d.fone = fone; calculado = false;
+  ["ocorrencia", "equipe", "endereco"].forEach(k => $(k).value = "");
+  fotos.forEach(x => URL.revokeObjectURL(x.url)); fotos = []; renderFotos();
+  desenharSelects(); desenharCampos(); mudou(); window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+carregar();
+["ocorrencia", "equipe", "endereco", "fone"].forEach(k => $(k).value = d[k] || "");
+desenharSelects(); desenharCampos();
+calculado = !semLeitura(d);
+desenharResultado();
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
