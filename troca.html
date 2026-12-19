@@ -310,18 +310,14 @@
       <button type="button" id="btnPdf">📄 Gerar PDF</button>
       <button type="button" id="btnJpg">🖼️ Gerar JPEG</button>
     </div>
-    <button type="button" class="btn-tudo" id="btnTudo">📲 Enviar formulário + fotos no WhatsApp</button>
-    <div class="hint">Vai a imagem do formulário preenchido primeiro e, depois, todas as fotos anexadas, na ordem da lista.</div>
     <img id="previaForm" alt="Prévia do formulário preenchido">
   </section>
 
   <section class="card">
-    <h2>Envio</h2>
-    <label class="field" for="fone">Número do WhatsApp de destino (opcional)</label>
-    <input type="tel" id="fone" inputmode="numeric" placeholder="Ex.: 5592999999999">
-    <div class="hint">Com DDI 55 + DDD + número. Deixe vazio para escolher o contato ou grupo no WhatsApp.</div>
+    <h2>Prévia da mensagem</h2>
+    <input type="hidden" id="fone" value="">
     <details>
-      <summary>Ver prévia da mensagem</summary>
+      <summary>Ver prévia</summary>
       <pre id="preview"></pre>
     </details>
   </section>
@@ -357,7 +353,7 @@ const fotos = {}; SLOTS.forEach(s => fotos[s.id] = []);   // { file, url } por i
 
 const TEXTOS = ["ocorrencia","cdc","polo","cidade","endereco","sgd_trafo","sgd_chave","data_fab","material",
   "i_serie","i_patrimonio","i_fabricante","i_impedancia","r_serie","r_patrimonio","r_fabricante","r_impedancia",
-  "eletricista","data","hora","sigod","viatura","fone"];
+  "eletricista","data","hora","sigod","viatura"];
 const ESCOLHAS = ["area","problema","i_tensao","r_tensao","i_potencia","r_potencia"];
 const escolha = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
 function dados(){ const d = {}; TEXTOS.forEach(k => d[k] = val(k)); ESCOLHAS.forEach(n => d[n] = escolha(n)); return d; }
@@ -545,7 +541,7 @@ async function enviarTudo(){
   if (!val("ocorrencia")){ $("ocorrencia").classList.add("invalid"); $("ocorrencia").scrollIntoView({behavior:"smooth", block:"center"}); toast("Preencha o N. da ocorrência ou OS (*)"); return; }
   const falta = faltando();
   if (falta.length && !confirm(`Faltam ${falta.length} foto(s):\n\n• ${falta.map(s => s.rotulo).join("\n• ")}\n\nEnviar mesmo assim?`)) return;
-  $("btnTudo").disabled = true;
+  $("btnEnviar").disabled = true;
   try{
     const d = dados(), c = desenharFormulario(d);
     const jpg = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
@@ -569,9 +565,8 @@ async function enviarTudo(){
       toast("Este navegador não envia arquivos direto. Use o app DEOP-APOIO no celular.");
     }
   }catch(e){ toast("Erro ao preparar o envio: " + (e.message || e)); }
-  $("btnTudo").disabled = false;
+  $("btnEnviar").disabled = false;
 }
-$("btnTudo").addEventListener("click", enviarTudo);
 $("btnPdf").addEventListener("click", () => gerarFormulario("pdf"));
 $("btnJpg").addEventListener("click", () => gerarFormulario("jpg"));
 
@@ -626,36 +621,8 @@ async function copiarTexto(t){
   }
 }
 
-$("btnEnviar").addEventListener("click", async () => {
-  if (!val("ocorrencia")){ $("ocorrencia").classList.add("invalid"); $("ocorrencia").scrollIntoView({behavior:"smooth", block:"center"}); toast("Preencha o número da ocorrência (*)"); return; }
-  const falta = faltando();
-  if (falta.length && !confirm(`Faltam ${falta.length} foto(s):\n\n• ${falta.map(s => s.rotulo).join("\n• ")}\n\nEnviar mesmo assim?`)) return;
-  const msg = montarMensagem(), files = todasFotos();
-  const fone = val("fone").replace(/\D/g, "");
-  const link = fone ? `https://wa.me/${fone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-
-  if (window.AndroidApp){
-    if (files.length){
-      toast("Preparando fotos…");
-      try{ AndroidApp.limpar(); for (const f of files) checarFoto(AndroidApp.addFoto(await blobParaBase64(f))); }
-      catch(e){ toast("Erro ao preparar as fotos: " + (e.message || e)); return; }
-      await copiarTexto(msg);
-      AndroidApp.enviar(msg, fone);
-      toast("Texto também copiado: se não aparecer, é só colar.");
-    } else AndroidApp.abrir(link);
-    return;
-  }
-  if (files.length){
-    if (navigator.canShare && navigator.canShare({files})){
-      await copiarTexto(msg);
-      try{ await navigator.share({files, text: msg}); toast("Escolha o WhatsApp. O texto também foi copiado."); }
-      catch(e){ if (e.name !== "AbortError") toast("Não foi possível compartilhar as fotos."); }
-      return;
-    }
-    toast("Este navegador não envia fotos direto. Anexe as fotos no WhatsApp.");
-  }
-  window.open(link, "_blank");
-});
+// O botão verde de baixo envia o formulário (JPEG) + todas as fotos
+$("btnEnviar").addEventListener("click", enviarTudo);
 
 $("btnCopiar").addEventListener("click", async () => toast(await copiarTexto(montarMensagem()) ? "Texto copiado!" : "Não foi possível copiar"));
 
