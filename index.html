@@ -2,12 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DEOP-APOIO">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<script src="ios.js"></script>
+
 <title>Ferramenta de Apoio</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b5cad">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(160deg,#0b5cad 0%,#083f78 100%);color:#fff;display:flex;flex-direction:column}
@@ -32,6 +38,9 @@
   .atualiza p{margin:0 0 10px;font-size:.9rem;color:#5b6475}
   .atualiza button{width:100%;border:none;border-radius:10px;padding:13px;font:inherit;font-weight:800;background:#1fa855;color:#fff}
   .atualiza button:disabled{opacity:.7}
+  .ios-dica{margin:14px 16px 0;background:#fff;color:#1d2433;border-radius:14px;padding:14px 16px;box-shadow:0 6px 16px rgba(0,0,0,.25);display:none;font-size:.95rem;line-height:1.45}
+  .ios-dica b{font-weight:800}
+  .ios-dica button{margin-top:10px;width:100%;border:none;border-radius:10px;padding:11px;font:inherit;font-weight:800;background:#0b5cad;color:#fff}
 </style>
 </head>
 <body>
@@ -39,6 +48,14 @@
   <h1>⚡ FERRAMENTA DE APOIO</h1>
   <p id="saud"></p>
 </header>
+<div class="ios-dica" id="iosDica">
+  📱 <b>Instale no iPhone</b> (precisa ser no <b>Safari</b>, não no Chrome):<br>
+  1. Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️).<br>
+  2. Toque em <b>Adicionar à Tela de Início</b>.<br>
+  3. O ícone do <b>DEOP-APOIO</b> aparece na tela inicial e abre em tela cheia, como um app.<br>
+  4. Na primeira foto, permita a <b>câmera</b> e a <b>localização</b>.
+  <button type="button" id="iosOk">Entendi</button>
+</div>
 <div class="atualiza" id="atualizacao">
   <b>🔄 Nova versão do app disponível</b>
   <p id="atualizacaoTexto"></p>
@@ -98,6 +115,14 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     setTimeout(() => { btn.disabled = false; btn.textContent = "Atualizar agora"; }, 8000);
   };
 })();
+
+// Dica de instalação no iPhone (só no Safari, fora do app instalado)
+try {
+  if (window.IOS && !window.IOS_INSTALADO && localStorage.getItem("ios_dica_ok") !== "1") {
+    document.getElementById("iosDica").style.display = "block";
+    document.getElementById("iosOk").onclick = () => { document.getElementById("iosDica").style.display = "none"; try { localStorage.setItem("ios_dica_ok", "1"); } catch (e) {} };
+  }
+} catch (e) {}
 </script>
 </body>
 </html>
