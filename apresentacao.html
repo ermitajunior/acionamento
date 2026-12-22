@@ -116,8 +116,12 @@
     <label class="field" for="equipe">⚡ Equipe <span class="req">*</span></label>
     <input type="text" id="equipe" placeholder="XXXXXXX">
 
-    <label class="field" for="pda">🤖 PDA</label>
+    <label class="field" for="pda">🤖 PDA <span class="req">*</span></label>
     <input type="text" id="pda" inputmode="numeric" placeholder="XXXXX">
+    <div class="chips" id="pdaOpcoes" style="margin-top:8px">
+      <label><input type="checkbox" name="pdaOpcao" value="Sem número">Sem número</label>
+      <label><input type="checkbox" name="pdaOpcao" value="Não possui">Não possui</label>
+    </div>
 
     <label class="field" for="telefonePda">📱 Telefone do PDA</label>
     <input type="tel" id="telefonePda" inputmode="tel" placeholder="(DD) 9 XXXX-XXXX" data-tel>
@@ -318,7 +322,7 @@ function montarMensagem(){
   const eletricista = (n, nome, tel) => [...((nome || "").trim() ? [`👷🏼‍♂️ Eletricista ${n}:`, nome.trim()] : []), ...linha("📱 Telefone", tel)];
   const blocos = [
     [...linha("⌚ Horário", [hora(f.horaInicio), hora(f.horaFim)].filter(Boolean).join(" às ")),
-     ...linha("⚡ Equipe", f.equipe), ...linha("🤖 PDA", f.pda), ...linha("📱 Telefone", f.telefonePda), ...linha("📷 BODYCAM", f.bodycam)],
+     ...linha("⚡ Equipe", f.equipe), ...linha("🤖 PDA", (f.pda || "").trim() || f.pdaOpcao || ""), ...linha("📱 Telefone", f.telefonePda), ...linha("📷 BODYCAM", f.bodycam)],
     [...linha("📍 Localidade", f.localidade), ...linha("Tipo Veículo", f.veiculo), ...linha("FROTA", f.frota), ...linha("📡 Starlink", f.starlink)],
     eletricista(1, f.nome1, f.telefone1),
     f.dupla ? eletricista(2, f.nome2, f.telefone2) : [],
@@ -355,6 +359,16 @@ TEXTOS.forEach(k => {
 });
 
 // Starlink
+// PDA: número digitado OU uma das caixas "Sem número" / "Não possui" (só uma por vez)
+function marcarPda(){ document.querySelectorAll('input[name="pdaOpcao"]').forEach(c => c.checked = c.value === f.pdaOpcao); }
+document.querySelectorAll('input[name="pdaOpcao"]').forEach(c => c.addEventListener("change", () => {
+  f.pdaOpcao = c.checked ? c.value : "";
+  if (f.pdaOpcao){ f.pda = ""; $("pda").value = ""; }
+  $("pda").classList.remove("invalid"); $("pdaOpcoes").classList.remove("invalid");
+  marcarPda(); atualizar();
+}));
+$("pda").addEventListener("input", () => { if ($("pda").value.trim() && f.pdaOpcao){ f.pdaOpcao = ""; marcarPda(); atualizar(); } });
+
 function marcarStarlink(){ document.querySelectorAll('input[name="starlink"]').forEach(r => r.checked = r.value === f.starlink); }
 document.querySelectorAll('input[name="starlink"]').forEach(r => r.addEventListener("change", () => { f.starlink = r.value; atualizar(); }));
 
@@ -389,6 +403,7 @@ function validar(){
   if (!f.horaInicio) faltas.push(["horaInicio","início do horário"]);
   if (!f.horaFim) faltas.push(["horaFim","fim do horário"]);
   if (!(f.equipe || "").trim()) faltas.push(["equipe","equipe"]);
+  if (!(f.pda || "").trim() && !f.pdaOpcao) faltas.push(["pda","PDA (ou marque Sem número / Não possui)"]);
   if (!(f.nome1 || "").trim()) faltas.push(["nome1","Eletricista 1"]);
   if (f.dupla && !(f.nome2 || "").trim()) faltas.push(["nome2","Eletricista 2"]);
   faltas.forEach(([id]) => $(id).classList.add("invalid"));
@@ -490,12 +505,13 @@ $("btnLimpar").addEventListener("click", () => {
   TEXTOS.forEach(k => { if ($(k)) $(k).value = k === "fone" ? fone : ""; });
   document.querySelectorAll(".invalid").forEach(el => el.classList.remove("invalid"));
   fotos.forEach(x => URL.revokeObjectURL(x.url)); fotos = []; renderFotos();
-  setDupla(true); marcarStarlink(); desenharChecklists(); atualizar(); window.scrollTo({top:0, behavior:"smooth"});
+  setDupla(true); marcarStarlink(); marcarPda(); desenharChecklists(); atualizar(); window.scrollTo({top:0, behavior:"smooth"});
 });
 
 carregar();
 setDupla(f.dupla !== false);
 marcarStarlink();
+marcarPda();
 desenharChecklists();
 sortearSeguranca();
 $("btnOutraSeg").addEventListener("click", () => { sortearSeguranca(); atualizar(); });
