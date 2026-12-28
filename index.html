@@ -34,11 +34,12 @@
   .i5{background:#6a1b9a}
   .i6{background:#00838f}
   .i7{background:#ad1457}
+  .i9{background:#00695c}
   .i8{background:#1565c0;border:2px solid rgba(255,255,255,.5)}
   .app .txt{display:flex;flex-direction:column;align-items:center}
   .app small,.app .seta{display:none}
   .app .nome{font-weight:600;font-size:.8rem;text-align:center;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-  footer{margin-top:auto;text-align:center;padding:10px 16px 18px;font-size:.78rem;opacity:.8;line-height:1.6}
+  footer{margin-top:auto;text-align:center;padding:10px 16px 18px;font-size:.78rem;opacity:.95;line-height:1.6;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   footer .ver{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:700;letter-spacing:.3px}
   .atualiza{margin:14px 16px 0;background:#fff;color:#1d2433;border-radius:14px;padding:14px 16px;box-shadow:0 6px 16px rgba(0,0,0,.25);display:none}
   .atualiza b{display:block;font-size:1rem;margin-bottom:4px}
@@ -100,6 +101,12 @@
       <a class="app" href="fechamento.html"><div class="icon i3">✅</div><span class="txt"><span class="nome">Fechamento de Ocorrência</span><small>Chave, dispositivo, fase, causa e elos</small></span><b class="seta">›</b></a>
       <a class="app" href="comercial.html"><div class="icon i4">🔌</div><span class="txt"><span class="nome">Fechamento Comercial</span><small>Correntes, tensões e conectores do cliente</small></span><b class="seta">›</b></a>
       <a class="app" href="tensao.html"><div class="icon i8">📈</div><span class="txt"><span class="nome">Fechamento Nível de Tensão</span><small>Tensões do cliente e ajuste de TAP</small></span><b class="seta">›</b></a>
+    </nav>
+  </section>
+  <section class="grupo">
+    <h2>🗺️ Rede</h2>
+    <nav class="grid">
+      <a class="app" href="mapa.html"><div class="icon i9">🗺️</div><span class="txt"><span class="nome">Circuito/Mapa</span><small>Mapa da rede 2026: circuitos, equipamentos e UTM</small></span><b class="seta">›</b></a>
     </nav>
   </section>
   <section class="grupo">
@@ -165,7 +172,7 @@ try {
 } catch (e) {}
 
 // ===== Versão (rodapé) =====
-const VERSAO_SITE = "2026.12.28-2";   // atualizada a cada mudança no site
+const VERSAO_SITE = "2026.12.28-5";   // atualizada a cada mudança no site
 (function () {
   let t = "Versão " + VERSAO_SITE;
   try {
