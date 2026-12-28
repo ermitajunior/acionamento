@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DEOP-APOIO">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<script src="ios.js"></script>
+
+<title>Fechamento Nível de Tensão</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5cad">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#fff; --ink:#1d2433; --muted:#5b6475; --line:#d9dee7;
+    --accent:#0b5cad; --wa:#1fa855; --wa-dark:#178a45; --err:#c62828; --chip:#eef3fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+  header{background:var(--accent);color:#fff;padding:18px 16px;text-align:center;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:1.2rem;letter-spacing:.5px;padding:0 34px}
+  main{max-width:720px;margin:0 auto;padding:14px 12px 120px}
+  .card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card h2{margin:0 0 12px;font-size:1rem;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
+  label.field{display:block;font-weight:600;margin:14px 0 6px}
+  label.field:first-of-type{margin-top:0}
+  .req{color:var(--err)}
+  input[type=text],input[type=tel],input[type=datetime-local],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:80px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+  .invalid{border-color:var(--err)!important;background:#fff5f5!important}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);padding:9px 12px;border-radius:999px;cursor:pointer;user-select:none;font-weight:500}
+  .chips input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+  .chips label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+  .q{padding:12px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:none;padding-top:0}
+  .q p{margin:0 0 8px;font-weight:600}
+  .q .chips label:has(input[value="Sim"]:checked){background:#2e7d32;border-color:#2e7d32}
+  .q .chips label:has(input[value="Não"]:checked){background:#c62828;border-color:#c62828}
+  .q .chips label:has(input[value="N/A"]:checked){background:#6b7280;border-color:#6b7280}
+  .hint{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .other{margin-top:8px;display:none}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;justify-content:center;z-index:5}
+  .bar .inner{max-width:720px;width:100%;display:flex;gap:8px}
+  button{font:inherit;font-weight:700;border:none;border-radius:10px;padding:14px 12px;cursor:pointer}
+  .btn-wa{flex:2;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-wa:active{background:var(--wa-dark)}
+  .btn-sec{flex:1;background:#e7ebf1;color:var(--ink)}
+  .btn-sec.danger{color:var(--err)}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  .foto-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-foto{flex:1;min-width:140px;text-align:center;background:var(--chip);border:1px dashed var(--accent);color:var(--accent);font-weight:700;padding:14px 10px;border-radius:10px;cursor:pointer}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:12px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#ddd}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:28px}
+  details{margin-top:4px}
+  summary{cursor:pointer;color:var(--accent);font-weight:600}
+  pre{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.85rem;margin:10px 0 0}
+
+  header{position:sticky}
+  .voltar{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#fff;text-decoration:none;font-size:1.6rem;line-height:1;padding:6px 12px;border-radius:8px}
+  .voltar:active{background:rgba(255,255,255,.2)}
+
+  .auto{font-size:.75rem;font-weight:600;background:#e3f1e5;color:#2e7d32;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .agora{margin-top:8px;background:var(--chip);border:1px solid var(--line);color:var(--accent);padding:8px 14px;border-radius:8px;font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .grid2 label.field{margin-top:10px}
+  .med{position:relative}
+  .med input{padding-right:34px}
+  .med span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+  .chips label:has(input:disabled){opacity:.45}
+  .oculto{display:none}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}
+  .grid3 label.field{margin-top:10px}
+  select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .leg{font-size:.8rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 0}
+  .chips.invalid{outline:2px solid var(--err);outline-offset:4px;border-radius:12px}
+</style>
+</head>
+<body>
+<header><a class="voltar" href="index.html" aria-label="Voltar ao menu">‹</a><h1>📈 FECHAMENTO NÍVEL DE TENSÃO</h1></header>
+
+<main>
+<form id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="card">
+    <h2>📋 Ocorrência</h2>
+    <label class="field" for="oc">OC <span class="req">*</span></label>
+    <input type="text" id="oc" inputmode="numeric">
+    <label class="field">Tipo de problema <span class="req">*</span></label>
+    <div class="chips" id="g_problema">
+      <label><input type="radio" name="problema" value="Falta de energia">Falta de energia</label>
+      <label><input type="radio" name="problema" value="Nível de tensão">Nível de tensão</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🔌 Ligação do cliente</h2>
+    <label class="field">Tipo de ligação <span class="req">*</span></label>
+    <div class="chips" id="g_ligacao">
+      <label><input type="radio" name="ligacao" value="Monofásico">Monofásico</label>
+      <label><input type="radio" name="ligacao" value="Bifásico">Bifásico</label>
+      <label><input type="radio" name="ligacao" value="Trifásico">Trifásico</label>
+    </div>
+    <label class="field">Qual fase o cliente está ligado? <span class="req">*</span></label>
+    <div class="chips" id="g_fases">
+      <label><input type="checkbox" name="fase" value="A">A</label>
+      <label><input type="checkbox" name="fase" value="B">B</label>
+      <label><input type="checkbox" name="fase" value="C">C</label>
+    </div>
+    <div class="hint" id="dicaFases">Escolha primeiro o tipo de ligação.</div>
+  </section>
+
+  <section class="card">
+    <h2>⚡ Tensão</h2>
+    <div class="hint" id="dicaTensao" style="margin-top:0">Os campos aparecem conforme a ligação e as fases do cliente.</div>
+    <p class="leg" id="legFN">Fase-neutro</p>
+    <div class="grid3">
+      <div id="box_v_AN"><label class="field" for="v_AN">A/N</label><div class="med"><input type="text" id="v_AN" inputmode="decimal"><span>V</span></div></div>
+      <div id="box_v_BN"><label class="field" for="v_BN">B/N</label><div class="med"><input type="text" id="v_BN" inputmode="decimal"><span>V</span></div></div>
+      <div id="box_v_CN"><label class="field" for="v_CN">C/N</label><div class="med"><input type="text" id="v_CN" inputmode="decimal"><span>V</span></div></div>
+    </div>
+    <p class="leg" id="legFF">Fase-fase</p>
+    <div class="grid3">
+      <div id="box_v_AB"><label class="field" for="v_AB">A/B</label><div class="med"><input type="text" id="v_AB" inputmode="decimal"><span>V</span></div></div>
+      <div id="box_v_BC"><label class="field" for="v_BC">B/C</label><div class="med"><input type="text" id="v_BC" inputmode="decimal"><span>V</span></div></div>
+      <div id="box_v_AC"><label class="field" for="v_AC">A/C</label><div class="med"><input type="text" id="v_AC" inputmode="decimal"><span>V</span></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🎚️ Ajuste de TAP</h2>
+    <label class="field">Necessário ajustar TAP?</label>
+    <div class="chips">
+      <label><input type="radio" name="tap" value="Sim">Sim</label>
+      <label><input type="radio" name="tap" value="Não">Não</label>
+    </div>
+    <div id="blocoTap" class="oculto">
+      <label class="field" for="qtdTap">Quantos TAP? <span class="req">*</span></label>
+      <select id="qtdTap">
+        <option value="">Escolher…</option>
+        <option value="-7">-7</option>
+        <option value="-6">-6</option>
+        <option value="-5">-5</option>
+        <option value="-4">-4</option>
+        <option value="-3">-3</option>
+        <option value="-2">-2</option>
+        <option value="-1">-1</option>
+        <option value="+1">+1</option>
+        <option value="+2">+2</option>
+        <option value="+3">+3</option>
+        <option value="+4">+4</option>
+        <option value="+5">+5</option>
+        <option value="+6">+6</option>
+        <option value="+7">+7</option>
+      </select>
+      <label class="field">Após o ajuste a tensão ficou adequada?</label>
+      <div class="chips">
+        <label><input type="radio" name="resultado" value="Adequado">Adequado</label>
+        <label><input type="radio" name="resultado" value="Não adequado">Não adequado</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📝 Observação da equipe</h2>
+    <textarea id="obs" rows="3"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>📷 Fotos <span style="font-weight:600;text-transform:none;color:var(--muted)">(até 10)</span></h2>
+    <div class="foto-btns">
+      <label class="btn-foto">📷 Tirar foto (com UTM)
+        <input type="file" id="fotoCamera" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="btn-foto">🖼️ Anexar da galeria
+        <input type="file" id="fotoGaleria" accept="image/*" multiple hidden>
+      </label>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="hint" id="fotoInfo">Nenhuma foto anexada.</div>
+  </section>
+
+  <section class="card">
+    <h2>Prévia da mensagem</h2>
+    <input type="hidden" id="fone" value="">
+    <details>
+      <summary>Ver prévia</summary>
+      <pre id="preview"></pre>
+    </details>
+  </section>
+
+</form>
+</main>
+
+<div class="bar"><div class="inner">
+  <button type="button" class="btn-sec danger" id="btnLimpar">Limpar</button>
+  <button type="button" class="btn-sec" id="btnCopiar">Copiar</button>
+  <button type="button" class="btn-wa" id="btnEnviar">Enviar WhatsApp</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="utm-foto.js"></script>
+<script>
+const STORE_KEY = "nivel_tensao_v1";
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+const checked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(e => e.value);
+const um = name => checked(name)[0] || "";
+const QTD_FASES = { "Monofásico": 1, "Bifásico": 2, "Trifásico": 3 };
+const FN = ["A","B","C"], FF = [["A","B"],["B","C"],["A","C"]];
+
+// Campos de tensão liberados pela ligação + fases do cliente
+function camposTensao(){
+  const fases = checked("fase");
+  const fn = FN.filter(f => fases.includes(f)).map(f => `v_${f}N`);
+  const ff = FF.filter(([x, y]) => fases.includes(x) && fases.includes(y)).map(([x, y]) => `v_${x}${y}`);
+  return { fn, ff };
+}
+
+function regrasLigacao(){
+  const lig = um("ligacao"), n = QTD_FASES[lig] || 0;
+  const caixas = [...document.querySelectorAll('input[name="fase"]')];
+  if (lig === "Trifásico") caixas.forEach(c => { c.checked = true; c.disabled = true; });
+  else {
+    caixas.forEach(c => c.disabled = !lig);
+    if (!lig) caixas.forEach(c => c.checked = false);
+    aparar(n);
+  }
+  $("dicaFases").textContent = !lig ? "Escolha primeiro o tipo de ligação."
+    : lig === "Trifásico" ? "Trifásico: as três fases (A, B e C)."
+    : `Marque ${n === 1 ? "1 fase" : "2 fases"}.`;
+  const { fn, ff } = camposTensao();
+  ["v_AN","v_BN","v_CN","v_AB","v_BC","v_AC"].forEach(id => {
+    const ativo = fn.includes(id) || ff.includes(id);
+    $("box_" + id).classList.toggle("oculto", !ativo);
+    if (!ativo) $(id).value = "";
+  });
+  $("legFN").classList.toggle("oculto", !fn.length); $("legFF").classList.toggle("oculto", !ff.length);
+  $("dicaTensao").classList.toggle("oculto", fn.length > 0);
+  $("blocoTap").classList.toggle("oculto", um("tap") !== "Sim");
+  if (um("tap") !== "Sim"){ $("qtdTap").value = ""; document.querySelectorAll('input[name="resultado"]').forEach(r => r.checked = false); }
+}
+
+// Ao marcar uma fase além do permitido, desmarca a marcada há mais tempo
+let ordemFases = [];
+function aparar(n){
+  const marcadas = checked("fase");
+  ordemFases = ordemFases.filter(x => marcadas.includes(x)).concat(marcadas.filter(x => !ordemFases.includes(x)));
+  while (ordemFases.length > n){
+    const velha = ordemFases.shift();
+    const el = document.querySelector(`input[name="fase"][value="${velha}"]`); if (el) el.checked = false;
+  }
+}
+// "input" chega antes de "change" e antes do resto da página: a ordem é registrada aqui
+document.querySelectorAll('input[name="fase"]').forEach(c => c.addEventListener("input", () => {
+  ordemFases = ordemFases.filter(x => x !== c.value); if (c.checked) ordemFases.push(c.value);
+  aparar(QTD_FASES[um("ligacao")] || 0);
+}));
+
+function montarMensagem(){
+  const v = x => x ? x : "—";
+  const { fn, ff } = camposTensao();
+  let m = "*FECHAMENTO NÍVEL DE TENSÃO*\n\n";
+  m += `*OC:* ${v(val("oc"))}\n`;
+  m += `*Tipo de problema:* ${v(um("problema"))}\n`;
+  m += `*Tipo de ligação:* ${v(um("ligacao"))}\n`;
+  m += `*Cliente ligado na(s) fase(s):* ${v(checked("fase").join(", "))}\n`;
+  m += "\n*TENSÃO*\n";
+  if (!fn.length) m += "—\n";
+  fn.concat(ff).forEach(id => { const r = id.slice(2).replace(/^(.)(.)$/, "$1/$2"); m += `${r}: ${val(id) ? val(id) + " V" : "—"}\n`; });
+  m += `\n*Necessário ajustar TAP:* ${v(um("tap"))}\n`;
+  if (um("tap") === "Sim"){
+    m += `*Quantos TAP:* ${v($("qtdTap").value)}\n`;
+    m += `*Após o ajuste a tensão ficou:* ${v(um("resultado"))}\n`;
+  }
+  m += `\n*Observação da equipe:* ${v(val("obs"))}`;
+  if (fotos.length) m += `\n\n📷 ${fotos.length} foto(s) anexada(s)`;
+  return m;
+}
+
+function toast(t){
+  const el = $("toast"); el.textContent = t; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function validar(){
+  const faltas = [];
+  const marca = (el, nome) => { el.classList.add("invalid"); faltas.push([el, nome]); };
+  if (!val("oc")) marca($("oc"), "OC");
+  if (!um("problema")) marca($("g_problema"), "tipo de problema");
+  if (!um("ligacao")) marca($("g_ligacao"), "tipo de ligação");
+  else if (checked("fase").length !== QTD_FASES[um("ligacao")]) marca($("g_fases"), "fase do cliente");
+  if (um("tap") === "Sim" && !$("qtdTap").value) marca($("qtdTap"), "quantos TAP");
+  if (faltas.length){
+    faltas[0][0].scrollIntoView({ behavior: "smooth", block: "center" });
+    toast("Preencha: " + faltas.map(x => x[1]).join(", ") + ".");
+    return false;
+  }
+  return true;
+}
+
+const ESCOLHAS = ["problema","ligacao","fase","tap","resultado"];
+const TEXTOS = ["oc","v_AN","v_BN","v_CN","v_AB","v_BC","v_AC","qtdTap","obs"];
+function salvar(){
+  try{ const d = {}; TEXTOS.forEach(k => d[k] = $(k).value); ESCOLHAS.forEach(n => d["__" + n] = checked(n)); localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){}
+}
+function carregar(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    ESCOLHAS.forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.checked = (d["__" + n] || []).includes(r.value)));
+    ordemFases = d.__fase || [];
+    regrasLigacao();
+    TEXTOS.forEach(k => { if (typeof d[k] === "string" && !$(k).closest(".oculto")) $(k).value = d[k]; });
+  }catch(e){}
+}
+
+function atualizar(){ regrasLigacao(); $("preview").textContent = montarMensagem(); salvar(); }
+document.addEventListener("input", e => {
+  if (e.target.id && e.target.id.startsWith("v_")) e.target.value = e.target.value.replace(/[^0-9.,]/g, "");
+  e.target.classList && e.target.classList.remove("invalid"); atualizar();
+});
+document.addEventListener("change", e => {
+  const g = e.target.closest && e.target.closest(".chips"); if (g) g.classList.remove("invalid");
+  e.target.classList && e.target.classList.remove("invalid");
+  atualizar();
+});
+
+// ===== Fotos =====
+let fotos = [];
+const MAX_FOTOS = 10;
+function reduzirImagem(file, max = 1600, q = 0.8){
+  return new Promise(resolve => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > max){ const r = max / Math.max(w, h); w = Math.round(w*r); h = Math.round(h*r); }
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      c.toBlob(b => resolve(b ? new File([b], (file.name || "foto").replace(/\.[^.]+$/, "") + ".jpg", {type:"image/jpeg"}) : file), "image/jpeg", q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+async function adicionarFotos(lista, carimbo){
+  for (const f of lista){ if (!f.type.startsWith("image/")) continue; if (fotos.length >= MAX_FOTOS){ toast(`Limite de ${MAX_FOTOS} fotos.`); break; } let r = await reduzirImagem(f); if (carimbo && window.UTMFoto) r = await UTMFoto.carimbar(r); fotos.push({file:r, url:URL.createObjectURL(r)}); }
+  renderFotos();
+}
+function renderFotos(){
+  const t = $("thumbs"); t.innerHTML = "";
+  fotos.forEach((f, i) => {
+    const d = document.createElement("div"); d.className = "thumb";
+    d.innerHTML = `<img src="${f.url}" alt="Foto ${i+1}"><button type="button" aria-label="Remover foto">✕</button>`;
+    d.querySelector("button").onclick = () => { URL.revokeObjectURL(f.url); fotos.splice(i, 1); renderFotos(); };
+    t.appendChild(d);
+  });
+  $("fotoInfo").textContent = fotos.length ? `${fotos.length} foto(s) anexada(s).` : "Nenhuma foto anexada.";
+}
+["fotoCamera","fotoGaleria"].forEach(id => $(id).addEventListener("change", e => { adicionarFotos([...e.target.files], id === "fotoCamera"); e.target.value = ""; }));
+
+// App 1.3+: "" = ok, texto = motivo do erro. Apps antigos: true/false.
+function checarFoto(r){
+  if (r === false) throw new Error("falha ao gravar a foto");
+  if (typeof r === "string" && r) throw new Error(r);
+}
+
+function blobParaBase64(blob){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
+}
+async function copiarTexto(t){
+  if (window.AndroidApp){ try{ if (AndroidApp.copiar(t)) return true; }catch(e){} }
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+    let ok = false; try{ ok = document.execCommand("copy"); }catch(_){} ta.remove(); return ok;
+  }
+}
+
+$("btnEnviar").addEventListener("click", async () => {
+  if (!validar()) return;
+  const msg = montarMensagem();
+  const fone = val("fone").replace(/\D/g, "");
+  const link = fone ? `https://wa.me/${fone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+  if (window.AndroidApp){
+    if (fotos.length){
+      toast("Preparando fotos…");
+      try{ AndroidApp.limpar(); for (const f of fotos) checarFoto(AndroidApp.addFoto(await blobParaBase64(f.file))); }
+      catch(e){ toast("Erro ao preparar as fotos: " + (e.message || e)); return; }
+      await copiarTexto(msg);
+      AndroidApp.enviar(msg, fone);
+      toast("Texto também copiado: se não aparecer, é só colar.");
+    } else AndroidApp.abrir(link);
+    return;
+  }
+  if (fotos.length){
+    const files = fotos.map(f => f.file);
+    if (navigator.canShare && navigator.canShare({files})){
+      await copiarTexto(msg);
+      try{ await navigator.share({files, text: msg}); toast("Escolha o WhatsApp. O texto também foi copiado."); }
+      catch(e){ if (e.name !== "AbortError") toast("Não foi possível compartilhar as fotos."); }
+      return;
+    }
+    toast("Este navegador não envia fotos direto. Anexe as fotos no WhatsApp.");
+  }
+  window.open(link, "_blank");
+});
+
+$("btnCopiar").addEventListener("click", async () => toast(await copiarTexto(montarMensagem()) ? "Texto copiado!" : "Não foi possível copiar"));
+
+$("btnLimpar").addEventListener("click", () => {
+  if (!confirm("Limpar o fechamento e as fotos?")) return;
+  $("f").reset(); ordemFases = [];
+  document.querySelectorAll(".invalid").forEach(el => el.classList.remove("invalid"));
+  fotos.forEach(x => URL.revokeObjectURL(x.url)); fotos = []; renderFotos();
+  atualizar(); window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+carregar();
+atualizar();
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
