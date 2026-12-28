@@ -20,9 +20,12 @@
   header{padding:28px 20px 8px;text-align:center}
   header h1{margin:0;font-size:1.3rem;letter-spacing:.5px}
   header p{margin:6px 0 0;opacity:.85;font-size:.95rem}
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,140px));gap:28px 32px;justify-content:center;padding:36px 20px}
-  .app{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
-  .icon{width:92px;height:92px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .1s}
+  .menu{padding:16px 14px 6px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+  .grupo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 10px 14px;margin-bottom:14px}
+  .grupo h2{margin:0 6px 12px;font-size:.78rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;opacity:.9}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
+  .app{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .icon{width:66px;height:66px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .1s}
   .app:active .icon{transform:scale(.92)}
   .i1{background:#ffd23f}
   .i2{background:#fff}
@@ -32,8 +35,11 @@
   .i6{background:#00838f}
   .i7{background:#ad1457}
   .i8{background:#1565c0;border:2px solid rgba(255,255,255,.5)}
-  .app span{font-weight:600;font-size:1rem;text-align:center;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-  footer{margin-top:auto;text-align:center;padding:16px;font-size:.8rem;opacity:.7}
+  .app .txt{display:flex;flex-direction:column;align-items:center}
+  .app small,.app .seta{display:none}
+  .app .nome{font-weight:600;font-size:.8rem;text-align:center;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+  footer{margin-top:auto;text-align:center;padding:10px 16px 18px;font-size:.78rem;opacity:.8;line-height:1.6}
+  footer .ver{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:700;letter-spacing:.3px}
   .atualiza{margin:14px 16px 0;background:#fff;color:#1d2433;border-radius:14px;padding:14px 16px;box-shadow:0 6px 16px rgba(0,0,0,.25);display:none}
   .atualiza b{display:block;font-size:1rem;margin-bottom:4px}
   .atualiza p{margin:0 0 10px;font-size:.9rem;color:#5b6475}
@@ -42,12 +48,29 @@
   .ios-dica{margin:14px 16px 0;background:#fff;color:#1d2433;border-radius:14px;padding:14px 16px;box-shadow:0 6px 16px rgba(0,0,0,.25);display:none;font-size:.95rem;line-height:1.45}
   .ios-dica b{font-weight:800}
   .ios-dica button{margin-top:10px;width:100%;border:none;border-radius:10px;padding:11px;font:inherit;font-weight:800;background:#0b5cad;color:#fff}
+  header{position:relative}
+  .modos{display:inline-flex;margin-top:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px}
+  .modos button{border:none;background:none;color:#fff;font:inherit;font-weight:700;font-size:.8rem;padding:6px 14px;border-radius:999px;opacity:.75}
+  .modos button.on{background:#fff;color:#0b5cad;opacity:1}
+  /* ===== Visão em lista ===== */
+  .lista .grupo{padding:10px 8px 6px}
+  .lista .grid{display:flex;flex-direction:column;gap:0}
+  .lista .app{flex-direction:row;gap:12px;padding:10px 6px;border-top:1px solid rgba(255,255,255,.12);align-items:center}
+  .lista .grid .app:first-child{border-top:none}
+  .lista .icon{width:46px;height:46px;border-radius:13px;font-size:24px;flex:0 0 auto;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+  .lista .app .txt{align-items:flex-start;flex:1;min-width:0}
+  .lista .app .nome{font-size:.98rem;font-weight:700;text-align:left}
+  .lista .app small{display:block;font-size:.78rem;opacity:.8;margin-top:2px;line-height:1.3}
+  .lista .app .seta{display:block;font-size:1.6rem;font-weight:400;opacity:.6;padding:0 4px}
+  .lista .app:active{background:rgba(255,255,255,.08);border-radius:12px}
+  .lista .app:active .icon{transform:none}
 </style>
 </head>
 <body>
 <header>
   <h1>⚡ FERRAMENTA DE APOIO</h1>
   <p id="saud"></p>
+  <div class="modos"><button type="button" data-modo="lista">☰ Lista</button><button type="button" data-modo="grade">▦ Grade</button></div>
 </header>
 <div class="ios-dica" id="iosDica">
   📱 <b>Instale no iPhone</b> (precisa ser no <b>Safari</b>, não no Chrome):<br>
@@ -62,17 +85,32 @@
   <p id="atualizacaoTexto"></p>
   <button type="button" id="btnAtualizar">Atualizar agora</button>
 </div>
-<nav class="grid">
-  <a class="app" href="acionamento.html"><div class="icon i1">⚡</div><span>Acionamento</span></a>
-  <a class="app" href="apresentacao.html"><div class="icon i2">📋</div><span>Apresentação da Equipe</span></a>
-  <a class="app" href="fechamento.html"><div class="icon i3">✅</div><span>Fechamento de Ocorrência</span></a>
-  <a class="app" href="comercial.html"><div class="icon i4">🔌</div><span>Fechamento Comercial</span></a>
-  <a class="app" href="tensao.html"><div class="icon i8">📈</div><span>Fechamento Nível de Tensão</span></a>
-  <a class="app" href="trafo.html"><div class="icon i5">🔋</div><span>Diagnóstico Trafo</span></a>
-  <a class="app" href="troca.html"><div class="icon i6">🔄</div><span>Troca de Transformador</span></a>
-  <a class="app" href="folha.html"><div class="icon i7">📑</div><span>Folha de Produção</span></a>
-</nav>
-<footer id="data"></footer>
+<main class="menu" id="menu">
+  <section class="grupo">
+    <h2>🕐 Turno</h2>
+    <nav class="grid">
+      <a class="app" href="apresentacao.html"><div class="icon i2">📋</div><span class="txt"><span class="nome">Apresentação da Equipe</span><small>Início de turno: equipe, veículo e checklists</small></span><b class="seta">›</b></a>
+      <a class="app" href="folha.html"><div class="icon i7">📑</div><span class="txt"><span class="nome">Folha de Produção</span><small>OSs do turno e Espelho de Campo em PDF</small></span><b class="seta">›</b></a>
+    </nav>
+  </section>
+  <section class="grupo">
+    <h2>⚡ Ocorrências</h2>
+    <nav class="grid">
+      <a class="app" href="acionamento.html"><div class="icon i1">⚡</div><span class="txt"><span class="nome">Acionamento</span><small>Acionar manutenção com fotos e local</small></span><b class="seta">›</b></a>
+      <a class="app" href="fechamento.html"><div class="icon i3">✅</div><span class="txt"><span class="nome">Fechamento de Ocorrência</span><small>Chave, dispositivo, fase, causa e elos</small></span><b class="seta">›</b></a>
+      <a class="app" href="comercial.html"><div class="icon i4">🔌</div><span class="txt"><span class="nome">Fechamento Comercial</span><small>Correntes, tensões e conectores do cliente</small></span><b class="seta">›</b></a>
+      <a class="app" href="tensao.html"><div class="icon i8">📈</div><span class="txt"><span class="nome">Fechamento Nível de Tensão</span><small>Tensões do cliente e ajuste de TAP</small></span><b class="seta">›</b></a>
+    </nav>
+  </section>
+  <section class="grupo">
+    <h2>🔌 Transformador</h2>
+    <nav class="grid">
+      <a class="app" href="trafo.html"><div class="icon i5">🔋</div><span class="txt"><span class="nome">Diagnóstico Trafo</span><small>Carregamento, TAP e repotencialização</small></span><b class="seta">›</b></a>
+      <a class="app" href="troca.html"><div class="icon i6">🔄</div><span class="txt"><span class="nome">Troca de Transformador</span><small>Controle de saída do trafo, com fotos e PDF</small></span><b class="seta">›</b></a>
+    </nav>
+  </section>
+</main>
+<footer><div id="data"></div><div class="ver" id="versao"></div></footer>
 <script>
 const h = new Date().getHours();
 document.getElementById("saud").textContent = h >= 6 && h < 12 ? "🌤️ Bom dia" : h >= 12 && h < 18 ? "☀️ Boa tarde" : "🌙 Boa noite";
@@ -125,6 +163,28 @@ try {
     document.getElementById("iosOk").onclick = () => { document.getElementById("iosDica").style.display = "none"; try { localStorage.setItem("ios_dica_ok", "1"); } catch (e) {} };
   }
 } catch (e) {}
+
+// ===== Versão (rodapé) =====
+const VERSAO_SITE = "2026.12.28-2";   // atualizada a cada mudança no site
+(function () {
+  let t = "Versão " + VERSAO_SITE;
+  try {
+    const A = window.AndroidArquivos;
+    if (A && typeof A.versaoApp === "function") { const c = A.versaoApp(); if (c > 0) t += " · App Android " + (c === 1 ? "1.0" : "1." + (c - 1)); }
+    else if (window.IOS) t += " · iPhone";
+  } catch (e) {}
+  document.getElementById("versao").textContent = t;
+})();
+
+// ===== Visão: Lista ou Grade (fica salva no aparelho) =====
+(function () {
+  const menu = document.getElementById("menu"), bts = document.querySelectorAll(".modos button");
+  let modo = "lista";
+  try { modo = localStorage.getItem("menu_modo") || "lista"; } catch (e) {}
+  const aplicar = () => { menu.classList.toggle("lista", modo === "lista"); bts.forEach(b => b.classList.toggle("on", b.dataset.modo === modo)); };
+  bts.forEach(b => b.onclick = () => { modo = b.dataset.modo; try { localStorage.setItem("menu_modo", modo); } catch (e) {} aplicar(); });
+  aplicar();
+})();
 </script>
 </body>
 </html>
