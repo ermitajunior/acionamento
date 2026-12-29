@@ -149,6 +149,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="utm-foto.js"></script>
+<script src="fotos-salvas.js"></script>
 <script>
 const STORE_KEY = "fechamento_v1";
 const $ = id => document.getElementById(id);
@@ -306,6 +307,18 @@ $("btnLimpar").addEventListener("click", () => {
 carregar();
 if (!$("datahora").value) $("datahora").value = agoraLocal();
 atualizar();
+// ===== Fotos guardadas no aparelho + foto que o app recuperou da câmera =====
+if (window.FotosSalvas){
+  const _renderFotos = renderFotos;
+  renderFotos = function(){ _renderFotos(); FotosSalvas.guardar(STORE_KEY, fotos.map(x => ({ blob: x.file }))); };
+  FotosSalvas.ler(STORE_KEY).then(lista => {
+    if (lista.length && !fotos.length){
+      lista.forEach(x => fotos.push({ file: x.blob, url: URL.createObjectURL(x.blob) }));
+      _renderFotos(); if (typeof atualizar === "function") atualizar();
+    }
+    FotosSalvas.receberDoApp((file, camera) => adicionarFotos([file], camera));
+  });
+}
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }

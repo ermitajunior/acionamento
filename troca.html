@@ -340,6 +340,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="utm-foto.js"></script>
+<script src="fotos-salvas.js"></script>
 <script>
 const SLOTS = [
   { id: "formulario", rotulo: "Foto do formulário", grupo: "Registros" },
@@ -645,6 +646,25 @@ carregar();
 if (!$("data").value) agora();
 SLOTS.forEach(s => renderSlot(s.id));
 atualizar();
+// ===== Fotos guardadas no aparelho + foto que o app recuperou da câmera =====
+if (window.FotosSalvas){
+  const _renderSlot = renderSlot;
+  const guardarTudo = () => FotosSalvas.guardar(STORE_KEY, SLOTS.flatMap(s => fotos[s.id].map(x => ({ slot: s.id, blob: x.file }))));
+  renderSlot = function(id){ _renderSlot(id); guardarTudo(); };
+  document.querySelectorAll("input[type=file][data-slot]").forEach(inp => inp.addEventListener("click", () => { try{ localStorage.setItem("troca_slot_pendente", inp.dataset.slot); }catch(e){} }));
+  FotosSalvas.ler(STORE_KEY).then(lista => {
+    if (lista.length && SLOTS.every(s => !fotos[s.id].length)){
+      lista.forEach(x => { if (fotos[x.slot]) fotos[x.slot].push({ file: x.blob, url: URL.createObjectURL(x.blob) }); });
+      SLOTS.forEach(s => _renderSlot(s.id)); atualizar();
+    }
+    FotosSalvas.receberDoApp(async (file, camera) => {
+      let id = ""; try{ id = localStorage.getItem("troca_slot_pendente") || ""; }catch(e){}
+      if (!fotos[id]) id = SLOTS[0].id;
+      let r = await reduzirImagem(file); if (camera && window.UTMFoto) r = await UTMFoto.carimbar(r);
+      fotos[id].push({ file: r, url: URL.createObjectURL(r) }); renderSlot(id); atualizar();
+    });
+  });
+}
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
